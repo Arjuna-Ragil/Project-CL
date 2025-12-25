@@ -5,19 +5,25 @@ import { RouterProvider } from 'react-router'
 import Home from './pages/home'
 import { createBrowserRouter } from 'react-router'
 import Academic from './features/academic/academic'
+import SidebarLayout from './layouts/SidebarLayout'
 
 const router = createBrowserRouter([
-    {
+  {
+    element: <SidebarLayout />,
+    children: [
+      {
         path: '/',
-        element: <Home/>,
-    },
-    {
+        element: <Home />,
+      },
+      {
         path: '/academic',
-        element: <Academic/>,
-    },
+        element: <Academic />,
+      },
+    ]
+  }
 ])
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router}/>
+    <RouterProvider router={router} />
   </StrictMode>,
 )
