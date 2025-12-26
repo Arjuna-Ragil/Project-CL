@@ -1,43 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from "../../components/Header";
 import SubjectColumn from "./components/SubjectColumn";
 import type { TaskProps } from "./components/TaskCard";
 import { Search } from 'lucide-react';
-
-// Dummy Data
-const DUMMY_DATA = [
-    {
-        subject: "Mathematics",
-        tasks: [
-            { id: '1', title: 'Calculus Assignment 3', deadline: 'Oct 15, 2025', type: 'Assignment', status: 'Pending' },
-            { id: '2', title: 'Midterm Exam', deadline: 'Oct 20, 2025', type: 'Exam', status: 'Pending' },
-            { id: '6', title: 'Midterm Exam', deadline: 'Oct 20, 2025', type: 'Exam', status: 'Pending' },
-            { id: '7', title: 'Midterm Exam', deadline: 'Oct 20, 2025', type: 'Exam', status: 'Pending' },
-        ]
-    },
-    {
-        subject: "Physics",
-        tasks: [
-            { id: '3', title: 'Lab Report: Kinematics', deadline: 'Oct 12, 2025', type: 'Assignment', status: 'Done' },
-        ]
-    },
-    {
-        subject: "Computer Science",
-        tasks: [
-            { id: '4', title: 'Final Project Proposal', deadline: 'Nov 1, 2025', type: 'Project', status: 'In Progress' },
-            { id: '5', title: 'Data Structures Quiz', deadline: 'Oct 18, 2025', type: 'Quiz', status: 'Pending' },
-        ]
-    },
-    {
-        subject: "English Literature",
-        tasks: []
-    }
-];
+import { useSubject } from './hooks/useSubject';
 
 export default function Academic() {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('All');
     const [sortBy, setSortBy] = useState('Date');
+
+    const { subjects, tasks, loading, error, refetch } = useSubject()
+
+    useEffect(() => {
+        console.log(subjects)
+        console.log(tasks)
+    },[subjects])
+
+    if (loading) {
+        return <div>Loading...</div>
+    }
 
     return (
         <div className="min-h-screen h-full w-full flex flex-col bg-white overflow-hidden">
@@ -86,13 +68,24 @@ export default function Academic() {
             {/* Kanban Board Area */}
             <div className="flex-1 p-4 w-full ">
                 <div className="flex h-full gap-6 w-full overflow-x-scroll p-2">
-                    {DUMMY_DATA.map((data) => (
-                        <SubjectColumn
-                            key={data.subject}
-                            subjectName={data.subject}
-                            tasks={data.tasks as TaskProps[]}
-                        />
-                    ))}
+                    {subjects.map((subject) => {
+                        const subjectTasks: TaskProps[] = tasks.filter(task => task.subject_id === subject.id).map(task => ({
+                            id: String(task.id),
+                            title: task.title,
+                            deadline: new Date(task.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                            type: 'Assignment' as const, // Placeholder as API doesn't return type yet
+                            status: task.status as 'Pending' | 'In Progress' | 'Done',
+                            description: task.description
+                        }));
+
+                        return (
+                            <SubjectColumn
+                                key={subject.id}
+                                subjectName={subject.name}
+                                tasks={subjectTasks}
+                            />
+                        )
+                    })}
                     {/* Add Subject Placeholder */}
                     <div className="min-w-[300px] shrink-0 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-xl hover:border-slate-300 hover:bg-slate-50 cursor-pointer transition-all">
                         <span className="text-slate-400 font-medium">+ Add Subject</span>

@@ -6,6 +6,7 @@ import Home from './pages/home'
 import { createBrowserRouter } from 'react-router'
 import Academic from './features/academic/academic'
 import SidebarLayout from './layouts/SidebarLayout'
+import { SubjectProvider } from './features/academic/hooks/useSubject'
 
 const router = createBrowserRouter([
   {
@@ -24,6 +25,8 @@ const router = createBrowserRouter([
 ])
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <SubjectProvider>
+      <RouterProvider router={router} />
+    </SubjectProvider>
   </StrictMode>,
 )
