@@ -13,7 +13,7 @@ import (
 func main() {
 	database.ConnectDB()
 
-	err := database.DB.AutoMigrate(&academic.Subject{}, &academic.Task{})
+	err := database.DB.AutoMigrate(&academic.Subject{}, &academic.Task{}, &academic.Note{})
 	if err != nil {
 		fmt.Println("gagal update database: ", err)
 		return
@@ -33,8 +33,18 @@ func main() {
 	{
 		api.POST("/subjects", academic.CreateSubject)
 		api.GET("/subjects", academic.GetSubject)
+		api.PUT("/subjects/:id", academic.UpdateSubject)
+		api.DELETE("/subjects/:id", academic.DeleteSubject)
+
 		api.POST("/tasks", academic.CreateTask)
 		api.GET("/tasks", academic.GetTask)
+		api.PUT("/tasks/:id", academic.UpdateTask)
+		api.DELETE("/tasks/:id", academic.DeleteTask)
+
+		api.POST("/notes", academic.CreateNote)
+		api.GET("/notes", academic.GetNotes)
+		api.PUT("/notes/:id", academic.UpdateNote)
+		api.DELETE("/notes/:id", academic.DeleteNote)
 	}
 
 	r.Run("localhost:8080")

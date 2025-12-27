@@ -5,28 +5,42 @@ export interface TaskProps {
     title: string;
     description?: string;
     deadline: string;
-    type: 'Assignment' | 'Exam' | 'Project' | 'Quiz';
+    type: 'Assignment' | 'Exam' | 'Project';
     status: 'Pending' | 'In Progress' | 'Done';
+    priority: number;
 }
 
 interface TaskCardProps {
     task: TaskProps;
+    onClick: () => void;
 }
 
-export default function TaskCard({ task }: TaskCardProps) {
+export default function TaskCard({ task, onClick }: TaskCardProps) {
     const typeColors = {
         'Assignment': 'bg-blue-100 text-blue-700',
         'Exam': 'bg-red-100 text-red-700',
         'Project': 'bg-purple-100 text-purple-700',
-        'Quiz': 'bg-yellow-100 text-yellow-700',
     };
 
+    const priorityConfig = {
+        1: { label: 'Low', color: 'bg-slate-100 text-slate-600' },
+        2: { label: 'Medium', color: 'bg-orange-100 text-orange-700' },
+        3: { label: 'High', color: 'bg-red-100 text-red-700' },
+    };
+
+    const priorityInfo = priorityConfig[task.priority as 1 | 2 | 3] || priorityConfig[1];
+
     return (
-        <Card className="p-4 mb-3 hover:shadow-md cursor-pointer border-l-4 border-l-transparent hover:border-l-blue-500 transition-all">
+        <Card onClick={onClick} className="p-4 mb-3 hover:shadow-md cursor-pointer border-l-4 border-l-transparent hover:border-l-blue-500 transition-all">
             <div className="flex justify-between items-start mb-2">
-                <span className={`text-xs font-semibold px-2 py-1 rounded ${typeColors[task.type]}`}>
-                    {task.type}
-                </span>
+                <div className="flex gap-2">
+                    <span className={`text-xs font-semibold px-2 py-1 rounded ${typeColors[task.type]}`}>
+                        {task.type}
+                    </span>
+                    <span className={`text-xs font-semibold px-2 py-1 rounded ${priorityInfo.color}`}>
+                        {priorityInfo.label}
+                    </span>
+                </div>
                 {task.status === 'Done' && (
                     <span className="text-xs font-bold text-green-600">✓ Done</span>
                 )}

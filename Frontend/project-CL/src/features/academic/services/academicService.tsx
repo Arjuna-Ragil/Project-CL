@@ -2,9 +2,9 @@ import api from "../../../services/api";
 
 export interface Subject {
     id: number;
-    code: string;
     name: string;
     color: string;
+    category: string;
 }
 
 export interface Task {
@@ -17,32 +17,64 @@ export interface Task {
     status: string;
     priority: number;
     deadline: Date;
+    type: 'Assignment' | 'Exam' | 'Project';
+}
+
+export interface Note {
+    id: number;
+    task_id: number;
+    task: Task;
+    title: string;
+    description: string;
 }
 
 export const academicService = {
-    getSubjects: async() => {
+    getSubjects: async () => {
         const response = await api.get<Subject[]>('/subjects')
-        console.log(response.data)
         return response.data
     },
-    createSubject: async() => {
-        const response = await api.post<Subject>('/subjects')
+    createSubject: async (data: Partial<Subject>) => {
+        const response = await api.post<Subject>('/subjects', data)
         return response.data
     },
-    getTasks: async() => {
+    updateSubject: async (id: number, data: Partial<Subject>) => {
+        const response = await api.put<Subject>(`/subjects/${id}`, data)
+        return response.data
+    },
+    deleteSubject: async (id: number) => {
+        const response = await api.delete<Subject>(`/subjects/${id}`)
+        return response.data
+    },
+    getTasks: async () => {
         const response = await api.get<Task[]>('/tasks')
         return response.data
     },
-    createTask: async() => {
-        const response = await api.post<Task>('/tasks')
+    createTask: async (data: Partial<Task>) => {
+        const response = await api.post<Task>('/tasks', data)
         return response.data
     },
-    updateTask: async() => {
-        const response = await api.put<Task>('/tasks')
+    updateTask: async (id: number, data: Partial<Task>) => {
+        const response = await api.put<Task>(`/tasks/${id}`, data)
         return response.data
     },
-    deleteTask: async() => {
-        const response = await api.delete<Task>('/tasks')
+    deleteTask: async (id: number) => {
+        const response = await api.delete<Task>(`/tasks/${id}`)
         return response.data
-    }    
+    },
+    getNotes: async () => {
+        const response = await api.get<Note[]>('/notes')
+        return response.data
+    },
+    createNote: async (data: Partial<Note>) => {
+        const response = await api.post<Note>('/notes', data)
+        return response.data
+    },
+    updateNote: async (id: number, data: Partial<Note>) => {
+        const response = await api.put<Note>(`/notes/${id}`, data)
+        return response.data
+    },
+    deleteNote: async (id: number) => {
+        const response = await api.delete<Note>(`/notes/${id}`)
+        return response.data
+    }
 }   
