@@ -14,6 +14,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o server .
 
 # Tahap 2: Runner (Wadah Kecil buat Jalanin App)
 FROM alpine:latest
+RUN apk add --no-cache tzdata
 WORKDIR /app
 
 # Ambil hasil build dari Tahap 1
