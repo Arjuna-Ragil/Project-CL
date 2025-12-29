@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # --- DATABASE ---
+  db:
+    image: postgres:15-alpine
+    container_name: cl_database
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD} 
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - erp_network
+
+  # --- BACKEND (GOLANG) ---
+  backend:
+    build: ./Backend
+    container_name: cl_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      # PENTING: Koneksi ke DB pakai nama service 'db', bukan localhost
+      DB_HOST: db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD} 
+      DB_NAME: ${DB_NAME}
+      DB_PORT: 5432
+    networks:
+      - erp_network
+
+  # --- FRONTEND (REACT) ---
+  frontend:
+    build: ./Frontend/project-CL
+    container_name: erp_frontend
+    restart: always
+    ports:
+      - "3000:80" # Akses web nanti di Port 3000
+    depends_on:
+      - backend
+    networks:
+      - erp_network
+
+volumes:
+  pg_data:
+
+networks:
+  erp_network:
+    driver: bridge
