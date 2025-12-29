@@ -18,7 +18,7 @@ export default function Academic() {
     const [filterStatus, setFilterStatus] = useState('All');
     const [sortBy, setSortBy] = useState('Date');
 
-    const { subjects, tasks, loading, error, refetch, updateSubject, deleteSubject, createSubject, createTask, updateTask, deleteTask } = useSubject()
+    const { subjects, tasks, loading, updateSubject, deleteSubject, createSubject, createTask, updateTask, deleteTask } = useSubject()
 
     // State for modals
     const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
