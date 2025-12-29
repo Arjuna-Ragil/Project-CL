@@ -47,5 +47,5 @@ func main() {
 		api.DELETE("/notes/:id", academic.DeleteNote)
 	}
 
-	r.Run("localhost:8080")
+	r.Run(":8080")
 }
