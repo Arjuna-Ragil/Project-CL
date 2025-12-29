@@ -1,5 +1,5 @@
 # Tahap 1: Builder (Masak Codingan jadi Binary)
-FROM golang:1.23-alpine AS builder
+FROM golang:alpine AS builder
 WORKDIR /app
 
 # Copy file dependency dulu biar cache hemat kuota
