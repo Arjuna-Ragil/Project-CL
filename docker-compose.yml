@@ -22,15 +22,10 @@ services:
     restart: always
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     depends_on:
       - db
-    environment:
-      # PENTING: Koneksi ke DB pakai nama service 'db', bukan localhost
-      DB_HOST: db
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD} 
-      DB_NAME: ${DB_NAME}
-      DB_PORT: 5432
     networks:
       - erp_network
 

@@ -1,0 +1,31 @@
+name: Deploy Project-CL
+
+on: 
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create env
+        run: |
+          echo "${{ secrets.DB_HOST }}" > .env
+      
+      - name: Restart docker
+        run: |
+          echo "Restarting docker"
+          docker compose down
+          docker compose up -d --build
+          echo "Docker restarted"
+
+      - name: Clean up
+        run: |
+          echo "Cleaning up"
+          docker image prune -f
