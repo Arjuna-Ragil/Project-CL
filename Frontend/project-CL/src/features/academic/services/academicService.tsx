@@ -5,6 +5,13 @@ export interface Subject {
     name: string;
     color: string;
     category: string;
+    dosen: string;
+    room: string;
+    schedule: string;
+    status: string;
+    grade: string;
+    sks: string;
+    semester: string;
 }
 
 export interface Task {
