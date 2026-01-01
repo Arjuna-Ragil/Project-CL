@@ -26,22 +26,16 @@ services:
       - db
     env_file:
       - .env
-    environment:
-      DB_HOST: db
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}   
-      DB_NAME: ${DB_NAME}
-      DB_PORT: 5432
     networks:
       - erp_network
 
   # --- FRONTEND (REACT) ---
   frontend:
     build: ./Frontend/project-CL
-    container_name: erp_frontend
+    container_name: cl_frontend
     restart: always
     ports:
-      - "3000:80" # Akses web nanti di Port 3000
+      - "3000:80"
     depends_on:
       - backend
     networks:

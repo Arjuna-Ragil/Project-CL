@@ -16,7 +16,7 @@ jobs:
 
       - name: Create project env
         run: |
-          echo "${{ secrets.DB_HOST }}" > .env
+          echo "${{ secrets.ENV_FILE }}" > .env
 
       - name: Create fe env
         run: |
