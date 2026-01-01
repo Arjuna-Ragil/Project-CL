@@ -15,14 +15,20 @@ var DB *gorm.DB
 func ConnectDB() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		err = godotenv.Load("../.env")
 	}
 
-	dbHost := "db"
+	if err != nil {
+		fmt.Println("⚠️  Warning: No .env file found. Relying on System/Docker Environment Variables.")
+	} else {
+		fmt.Println("✅  Success loading .env file")
+	}
+
+	dbHost := os.Getenv("DB_HOST")
 	dbUser := os.Getenv("DB_USER")
 	dbPass := os.Getenv("DB_PASSWORD")
 	dbName := os.Getenv("DB_NAME")
-	dbPort := "5432"
+	dbPort := os.Getenv("DB_PORT")
 
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Jakarta", dbHost, dbUser, dbPass, dbName, dbPort)
 

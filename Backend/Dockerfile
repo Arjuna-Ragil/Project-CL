@@ -19,8 +19,6 @@ WORKDIR /app
 
 # Ambil hasil build dari Tahap 1
 COPY --from=builder /app/server .
-# Copy file .env juga (PENTING biar connect DB)
-COPY .env .
 
 # Buka Port 8080 (Sesuaikan kalau main.go kamu pakai port lain)
 EXPOSE 8080
