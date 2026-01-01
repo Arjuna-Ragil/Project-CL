@@ -6,6 +6,13 @@ type Subject struct {
 	ID       uint   `gorm:"primaryKey" json:"id"`
 	Category string `gorm:"size:255" json:"category"`
 	Name     string `gorm:"size:255;not null" json:"name"`
+	Dosen    string `gorm:"size:255;not null" json:"dosen"`
+	Room     string `gorm:"size:255;not null" json:"room"`
+	Schedule string `gorm:"size:255;not null" json:"schedule"`
+	Status   string `gorm:"size:255;not null" json:"status"`
+	Grade    string `gorm:"size:255" json:"grade"`
+	SKS      string `gorm:"size:255;not null" json:"sks"`
+	Semester string `gorm:"size:255;not null" json:"semester"`
 	Color    string `gorm:"size:255;not null" json:"color"`
 }
 

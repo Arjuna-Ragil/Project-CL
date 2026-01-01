@@ -7,9 +7,9 @@ interface SubjectContextType {
     loading: boolean
     error: string | null
     refetch: () => Promise<void>
-    updateSubject: (id: number, name: string, color: string, category: string) => Promise<void>
+    updateSubject: (id: number, name: string, color: string, category: string, dosen: string, room: string, schedule: string, status: string, grade: string, sks: string, semester: string) => Promise<void>
     deleteSubject: (id: number) => Promise<void>
-    createSubject: (name: string, color: string, category: string) => Promise<void>
+    createSubject: (name: string, color: string, category: string, dosen: string, room: string, schedule: string, status: string, grade: string, sks: string, semester: string) => Promise<void>
     createTask: (task: Partial<Task>) => Promise<void>
     updateTask: (id: number, task: Partial<Task>) => Promise<void>
     deleteTask: (id: number) => Promise<void>
@@ -69,10 +69,10 @@ export const SubjectProvider = ({ children }: { children: React.ReactNode }) => 
         }
     }
 
-    const updateSubject = async (id: number, name: string, color: string, category: string) => {
+    const updateSubject = async (id: number, name: string, color: string, category: string, dosen: string, room: string, schedule: string, status: string, grade: string, sks: string, semester: string) => {
         setLoading(true)
         try {
-            await academicService.updateSubject(id, { name, color, category })
+            await academicService.updateSubject(id, { name, color, category, dosen, room, schedule, status, grade, sks, semester })
             await getSubjects()
         } catch (error) {
             setError(error as string)
@@ -93,10 +93,10 @@ export const SubjectProvider = ({ children }: { children: React.ReactNode }) => 
         }
     }
 
-    const createSubject = async (name: string, color: string, category: string) => {
+    const createSubject = async (name: string, color: string, category: string, dosen: string, room: string, schedule: string, status: string, grade: string, sks: string, semester: string) => {
         setLoading(true)
         try {
-            await academicService.createSubject({ name, color, category })
+            await academicService.createSubject({ name, color, category, dosen, room, schedule, status, grade, sks, semester })
             await getSubjects()
         } catch (error) {
             setError(error as string)

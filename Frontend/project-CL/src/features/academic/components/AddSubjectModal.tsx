@@ -3,7 +3,7 @@ import { useState } from 'react';
 interface AddSubjectModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onSave: (name: string, color: string, category: string) => void;
+    onSave: (name: string, color: string, category: string, dosen: string, room: string, schedule: string, status: string, grade: string, sks: string, semester: string) => void;
 }
 
 const COLORS = [
@@ -15,16 +15,25 @@ const COLORS = [
     '#008080', // Teal
 ];
 
+const STATUS_OPTIONS = ['Current', 'Done'];
+
 export default function AddSubjectModal({ isOpen, onClose, onSave }: AddSubjectModalProps) {
     const [name, setName] = useState('');
     const [color, setColor] = useState('#blue'); // Default color
     const [category, setCategory] = useState('');
+    const [dosen, setDosen] = useState('');
+    const [room, setRoom] = useState('');
+    const [schedule, setSchedule] = useState('');
+    const [status, setStatus] = useState('Current');
+    const [grade, setGrade] = useState('');
+    const [sks, setSks] = useState('');
+    const [semester, setSemester] = useState('');
 
     if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
                 <h2 className="text-xl font-bold text-slate-800 mb-4">Add New Subject</h2>
 
                 <div className="space-y-4">
@@ -39,15 +48,96 @@ export default function AddSubjectModal({ isOpen, onClose, onSave }: AddSubjectM
                         />
                     </div>
 
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                            <input
+                                type="text"
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g. Core, Elective"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                            <select
+                                value={status}
+                                onChange={(e) => setStatus(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                {STATUS_OPTIONS.map(opt => (
+                                    <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Lecturer (Dosen)</label>
                         <input
                             type="text"
-                            value={category}
-                            onChange={(e) => setCategory(e.target.value)}
+                            value={dosen}
+                            onChange={(e) => setDosen(e.target.value)}
                             className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            placeholder="e.g. Core, Elective, Lab"
+                            placeholder="Lecturer Name"
                         />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Room</label>
+                            <input
+                                type="text"
+                                value={room}
+                                onChange={(e) => setRoom(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Room Number"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Schedule</label>
+                            <input
+                                type="text"
+                                value={schedule}
+                                onChange={(e) => setSchedule(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g. Mon 10:00"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">SKS</label>
+                            <input
+                                type="number"
+                                value={sks}
+                                onChange={(e) => setSks(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g. 3"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Semester</label>
+                            <input
+                                type="number"
+                                value={semester}
+                                onChange={(e) => setSemester(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g. 1"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Grade</label>
+                            <input
+                                type="text"
+                                value={grade}
+                                onChange={(e) => setGrade(e.target.value)}
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g. A"
+                            />
+                        </div>
                     </div>
 
                     <div>
@@ -81,7 +171,7 @@ export default function AddSubjectModal({ isOpen, onClose, onSave }: AddSubjectM
                         Cancel
                     </button>
                     <button
-                        onClick={() => onSave(name, color, category)}
+                        onClick={() => onSave(name, color, category, dosen, room, schedule, status, grade, sks, semester)}
                         disabled={!name.trim()}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
