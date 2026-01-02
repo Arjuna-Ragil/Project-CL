@@ -14,6 +14,7 @@ type Subject struct {
 	SKS      string `gorm:"size:255;not null" json:"sks"`
 	Semester string `gorm:"size:255;not null" json:"semester"`
 	Color    string `gorm:"size:255;not null" json:"color"`
+	UserID   uint   `gorm:"index" json:"user_id"`
 }
 
 type Note struct {
@@ -22,6 +23,7 @@ type Note struct {
 	Task        Task   `gorm:"foreignKey:TaskID; constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"task"`
 	Title       string `gorm:"size:255;not null" json:"title"`
 	Description string `gorm:"size:255;not null" json:"description"`
+	UserID      uint   `gorm:"index" json:"user_id"`
 }
 
 type Task struct {
@@ -35,4 +37,5 @@ type Task struct {
 	Status      string    `gorm:"size:50;not null" json:"status"`
 	Priority    int       `gorm:"not null;default:1" json:"priority"`
 	Deadline    time.Time `json:"deadline"`
+	UserID      uint      `gorm:"index" json:"user_id"`
 }
