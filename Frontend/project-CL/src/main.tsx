@@ -7,6 +7,7 @@ import { createBrowserRouter } from 'react-router'
 import Academic from './features/academic/academic'
 import SidebarLayout from './layouts/SidebarLayout'
 import { SubjectProvider } from './features/academic/hooks/useSubject'
+import Financial from './features/financial/financial'
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
       {
         path: '/academic',
         element: <Academic />,
+      },
+      {
+        path: '/finance',
+        element: <Financial />,
       },
     ]
   }
