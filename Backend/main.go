@@ -5,6 +5,7 @@ import (
 	"personal-erp-backend/database"
 	"personal-erp-backend/internal/academic"
 	"personal-erp-backend/internal/auth"
+	"personal-erp-backend/internal/finance"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -19,6 +20,9 @@ func main() {
 		&academic.Subject{},
 		&academic.Task{},
 		&academic.Note{},
+		&finance.Category{},
+		&finance.Transaction{},
+		&finance.Goal{},
 	)
 	if err != nil {
 		fmt.Println("gagal update database: ", err)
@@ -38,20 +42,8 @@ func main() {
 	api := r.Group("/api")
 	api.Use(auth.Middleware())
 	{
-		api.POST("/subjects", academic.CreateSubject)
-		api.GET("/subjects", academic.GetSubject)
-		api.PUT("/subjects/:id", academic.UpdateSubject)
-		api.DELETE("/subjects/:id", academic.DeleteSubject)
-
-		api.POST("/tasks", academic.CreateTask)
-		api.GET("/tasks", academic.GetTask)
-		api.PUT("/tasks/:id", academic.UpdateTask)
-		api.DELETE("/tasks/:id", academic.DeleteTask)
-
-		api.POST("/notes", academic.CreateNote)
-		api.GET("/notes", academic.GetNotes)
-		api.PUT("/notes/:id", academic.UpdateNote)
-		api.DELETE("/notes/:id", academic.DeleteNote)
+		academic.RegisterRoutes(api)
+		finance.RegisterRouter(api)
 	}
 
 	r.Run(":8080")
