@@ -26,6 +26,8 @@ services:
       - db
     env_file:
       - .env
+    environment:
+      - AUTH_MODE=false
     networks:
       - erp_network
 

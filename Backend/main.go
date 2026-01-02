@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"personal-erp-backend/database"
 	"personal-erp-backend/internal/academic"
+	"personal-erp-backend/internal/auth"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -13,7 +14,12 @@ import (
 func main() {
 	database.ConnectDB()
 
-	err := database.DB.AutoMigrate(&academic.Subject{}, &academic.Task{}, &academic.Note{})
+	err := database.DB.AutoMigrate(
+		&auth.User{},
+		&academic.Subject{},
+		&academic.Task{},
+		&academic.Note{},
+	)
 	if err != nil {
 		fmt.Println("gagal update database: ", err)
 		return
@@ -30,6 +36,7 @@ func main() {
 	}))
 
 	api := r.Group("/api")
+	api.Use(auth.Middleware())
 	{
 		api.POST("/subjects", academic.CreateSubject)
 		api.GET("/subjects", academic.GetSubject)
