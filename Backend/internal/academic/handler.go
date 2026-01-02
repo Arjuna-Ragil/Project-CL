@@ -40,12 +40,11 @@ func UpdateSubject(c *gin.Context) {
 		c.JSON(404, gin.H{"failed update 1": "No data found"})
 		return
 	}
-	var input Subject
-	if err := c.ShouldBindJSON(&input); err != nil {
+	if err := c.ShouldBindJSON(&subject); err != nil {
 		c.JSON(400, gin.H{"failed update 2": err.Error()})
 		return
 	}
-	database.DB.Model(&subject).Updates(input)
+	database.DB.Model(&subject).Updates(subject)
 	c.JSON(200, gin.H{"message": "OK", "subject": subject})
 }
 
@@ -151,12 +150,11 @@ func UpdateNote(c *gin.Context) {
 		c.JSON(404, gin.H{"message": err.Error()})
 		return
 	}
-	var input Note
-	if err := c.ShouldBindJSON(&input); err != nil {
+	if err := c.ShouldBindJSON(&note); err != nil {
 		c.JSON(400, gin.H{"message": err.Error()})
 		return
 	}
-	database.DB.Model(&note).Updates(input)
+	database.DB.Model(&note).Updates(note)
 	c.JSON(200, gin.H{"message": "OK", "note": note})
 }
 
