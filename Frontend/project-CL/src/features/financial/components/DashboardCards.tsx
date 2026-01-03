@@ -1,12 +1,13 @@
 import React from 'react';
 import type { DashboardMetrics } from '../hooks/useFinancialDashboard';
-import { Wallet, PiggyBank, ShieldAlert, AlertTriangle, CheckCircle, TrendingUp, Layers, Target } from 'lucide-react';
+import { Wallet, PiggyBank, ShieldAlert, AlertTriangle, CheckCircle, TrendingUp, Layers, Target, Tags, ArrowRightLeft, PieChart } from 'lucide-react';
 
 interface DashboardCardsProps {
     metrics: DashboardMetrics;
+    onViewChange: (view: 'home' | 'category' | 'transaction' | 'budgeting' | 'goals') => void;
 }
 
-export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
+export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics, onViewChange }) => {
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(amount);
     };
@@ -25,11 +26,11 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
         <div className="h-full w-full p-4 overflow-y-auto bg-slate-50 rounded-3xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
 
-                {/* LEFT COLUMN: PRIMARY STATS (Balance, Safe to Spend, Budget Status) */}
+                {/* LEFT COLUMN: PRIMARY STATS (Balance, Safe to Spend, Budget Status) + NAVIGATION */}
                 <div className="flex flex-col gap-6">
 
-                    {/* Main Balance Card (Like IPK Card) */}
-                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    {/* Main Balance Card */}
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden flex-none">
                         <div className="absolute top-0 right-0 p-4 opacity-10">
                             <Wallet size={120} />
                         </div>
@@ -43,7 +44,7 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
                     </div>
 
                     {/* Safe to Spend & Budget Status Row */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-none">
                         {/* Daily Safe to Spend */}
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
                             <div className="flex items-center gap-3 mb-4">
@@ -68,7 +69,7 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
                             </div>
                             <div>
                                 <div className={`text-2xl font-bold ${statusStyle.text}`}>
-                                    {metrics.budgetStatus.toFixed(1)}% <span className="text-sm font-normal text-black">Used</span>
+                                    {metrics.budgetStatus.toFixed(1)}% <span className="text-sm font-normal text-slate-400">Used</span>
                                 </div>
                                 <div className="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
                                     <div
@@ -79,9 +80,41 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
                             </div>
                         </div>
                     </div>
+
+                    {/* Navigation Grid (Quick Actions) */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 content-start">
+                        <NavCard
+                            title="Categories"
+                            desc="Manage buckets"
+                            icon={<Tags size={24} />}
+                            color="bg-pink-50 text-pink-600 hover:bg-pink-100"
+                            onClick={() => onViewChange('category')}
+                        />
+                        <NavCard
+                            title="Transactions"
+                            desc="View history"
+                            icon={<ArrowRightLeft size={24} />}
+                            color="bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                            onClick={() => onViewChange('transaction')}
+                        />
+                        <NavCard
+                            title="Budgeting"
+                            desc="Plan spending"
+                            icon={<PieChart size={24} />}
+                            color="bg-cyan-50 text-cyan-600 hover:bg-cyan-100"
+                            onClick={() => onViewChange('budgeting')}
+                        />
+                        <NavCard
+                            title="Goals"
+                            desc="Track savings"
+                            icon={<Target size={24} />}
+                            color="bg-teal-50 text-teal-600 hover:bg-teal-100"
+                            onClick={() => onViewChange('goals')}
+                        />
+                    </div>
                 </div>
 
-                {/* RIGHT COLUMN: BREAKDOWNS & SAVINGS (Like Nav Buttons) */}
+                {/* RIGHT COLUMN: BREAKDOWNS & SAVINGS */}
                 <div className="flex flex-col gap-4">
                     {/* Total Savings - Featured Top Right */}
                     <StatRow
@@ -99,12 +132,12 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
                         </h3>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                         <StatRow
                             title="Needs"
                             value={formatCurrency(metrics.breakdown.needs)}
                             desc="Essential expenses"
-                            icon={<Target size={32} />} // Using Target for Needs/Essentials
+                            icon={<Target size={32} />}
                             color="bg-rose-50 text-rose-600"
                         />
                         <StatRow
@@ -121,13 +154,6 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
                             icon={<TrendingUp size={32} />}
                             color="bg-blue-50 text-blue-600"
                         />
-                        <StatRow
-                            title="Others"
-                            value={formatCurrency(metrics.breakdown.others)}
-                            desc="Miscellaneous"
-                            icon={<Layers size={32} />}
-                            color="bg-slate-100 text-slate-600"
-                        />
                     </div>
                 </div>
             </div>
@@ -135,7 +161,7 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics }) => {
     );
 };
 
-// Helper Component similar to Academic's NavButton but for Stats
+// Helper Component for Stats
 interface StatRowProps {
     title: string;
     value: string;
@@ -150,11 +176,37 @@ const StatRow: React.FC<StatRowProps> = ({ title, value, desc, icon, color }) =>
             <div className="p-3 lg:p-4 bg-white rounded-xl shadow-sm shrink-0">
                 {icon}
             </div>
-            <div className="flex-1 min-w-0"> {/* min-w-0 for truncate to work */}
+            <div className="flex-1 min-w-0">
                 <p className="opacity-80 text-xs lg:text-sm font-bold uppercase tracking-wider mb-1">{title}</p>
                 <h3 className="text-lg lg:text-2xl font-bold truncate">{value}</h3>
                 <p className="opacity-70 text-xs font-medium truncate">{desc}</p>
             </div>
         </div>
     );
+}
+
+// Helper Component for Navigation
+interface NavCardProps {
+    title: string;
+    desc: string;
+    icon: React.ReactNode;
+    color: string;
+    onClick: () => void;
+}
+
+const NavCard: React.FC<NavCardProps> = ({ title, desc, icon, color, onClick }) => {
+    return (
+        <button
+            onClick={onClick}
+            className={`w-full p-5 rounded-2xl border border-transparent flex items-center gap-4 shadow-sm transition-all hover:scale-[1.02] active:scale-95 text-left ${color}`}
+        >
+            <div className="p-3 bg-white/60 rounded-xl shadow-sm shrink-0">
+                {icon}
+            </div>
+            <div>
+                <h3 className="font-bold text-lg leading-tight">{title}</h3>
+                <p className="opacity-70 text-sm">{desc}</p>
+            </div>
+        </button>
+    )
 }
