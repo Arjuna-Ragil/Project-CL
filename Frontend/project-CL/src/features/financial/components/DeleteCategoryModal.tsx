@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface DeleteCategoryModalProps {
     isOpen: boolean;
     onClose: () => void;
