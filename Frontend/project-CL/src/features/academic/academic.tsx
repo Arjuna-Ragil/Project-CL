@@ -123,13 +123,12 @@ export default function Academic() {
                             <ViewButton id="calendar" label="Calendar" icon={Calendar} />
                             <ViewButton id="timeline" label="Timeline" icon={Clock} />
                         </div>
-
                         <button
                             onClick={() => {
                                 if (view === 'grid') setAddingSubject(true);
                                 else setCreatingTask(true);
                             }}
-                            className="px-6 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-black font-bold transition-all shadow-lg flex items-center gap-2"
+                            className={`${view === 'home' ? 'hidden' : ''} px-6 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-black font-bold transition-all shadow-lg flex items-center gap-2`}
                         >
                             <span>+ {view === 'grid' ? 'Subject' : 'Task'}</span>
                         </button>
