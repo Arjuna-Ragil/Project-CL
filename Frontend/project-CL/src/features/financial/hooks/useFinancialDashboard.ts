@@ -34,29 +34,30 @@ export const useFinancialDashboard = () => {
         goalsTotalSaved: 0
     });
 
+    const refreshData = async () => {
+        setLoading(true);
+        try {
+            const [txData, catData, goalData] = await Promise.all([
+                financialService.getTransactions(),
+                financialService.getCategories(),
+                financialService.getGoals()
+            ]);
+
+            setTransactions(txData);
+            setCategories(catData);
+            setGoals(goalData);
+
+            calculateMetrics(txData, catData, goalData);
+        } catch (err) {
+            console.error("Failed to fetch financial data", err);
+            setError("Failed to load dashboard data");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [txData, catData, goalData] = await Promise.all([
-                    financialService.getTransactions(),
-                    financialService.getCategories(),
-                    financialService.getGoals()
-                ]);
-
-                setTransactions(txData);
-                setCategories(catData);
-                setGoals(goalData);
-
-                calculateMetrics(txData, catData, goalData);
-            } catch (err) {
-                console.error("Failed to fetch financial data", err);
-                setError("Failed to load dashboard data");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchData();
+        refreshData();
     }, []);
 
     const calculateMetrics = (txs: Transaction[], cats: Category[], goals: Goal[]) => {
@@ -115,5 +116,5 @@ export const useFinancialDashboard = () => {
         });
     };
 
-    return { metrics, loading, error, transactions, categories, goals };
+    return { metrics, loading, error, transactions, categories, goals, refreshData };
 };
