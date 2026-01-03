@@ -14,18 +14,48 @@ import GoalsView from './components/views/GoalsView';
 // Modals
 import AddCategoryModal from './components/AddCategoryModal';
 import DeleteCategoryModal from './components/DeleteCategoryModal';
+import AddTransactionModal from './components/AddTransactionModal';
+import DeleteTransactionModal from './components/DeleteTransactionModal';
 
 const Financial: React.FC = () => {
     const [view, setView] = useState<'home' | 'category' | 'transaction' | 'budgeting' | 'goals'>('home');
-    const { metrics, loading, error, categories, refreshData } = useFinancialDashboard();
+    const { metrics, loading, error, categories, transactions, refreshData } = useFinancialDashboard();
 
     // Modal States
     const [isAddingCategory, setIsAddingCategory] = useState(false);
+    const [isAddingTransaction, setIsAddingTransaction] = useState(false);
     const [isDeletingCategory, setIsDeletingCategory] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
     const [categoryToDelete, setCategoryToDelete] = useState<any | null>(null);
 
+    // Transaction States
+    const [selectedTransaction, setSelectedTransaction] = useState<any | null>(null);
+    const [transactionToDelete, setTransactionToDelete] = useState<any | null>(null);
+    const [isDeletingTransaction, setIsDeletingTransaction] = useState(false);
+
     // Handlers
+    const handleSaveTransaction = async (data: { category_id: number; amount: number; date: string; description: string }) => {
+        try {
+            if (selectedTransaction) {
+                await financialService.updateTransaction(selectedTransaction.id, {
+                    ...data,
+                    id: selectedTransaction.id,
+                    user_id: 1 // TODO: Auth
+                });
+            } else {
+                await financialService.createTransaction({
+                    ...data,
+                    user_id: 1 // TODO: Get from auth context
+                });
+            }
+            await refreshData();
+            setIsAddingTransaction(false);
+            setSelectedTransaction(null);
+        } catch (error) {
+            console.error("Failed to save transaction", error);
+        }
+    };
+
     const handleSaveCategory = async (name: string, type: 'income' | 'expense', bucket: string) => {
         try {
             if (selectedCategory) {
@@ -78,6 +108,32 @@ const Financial: React.FC = () => {
         }
     };
 
+    // Transaction Actions
+    const handleEditTransaction = (tx: any) => {
+        setSelectedTransaction(tx);
+        setIsAddingTransaction(true);
+    };
+
+    const handleDeleteTransaction = (id: number) => {
+        const tx = transactions.find(t => t.id === id);
+        if (tx) {
+            setTransactionToDelete(tx);
+            setIsDeletingTransaction(true);
+        }
+    };
+
+    const confirmDeleteTransaction = async () => {
+        if (!transactionToDelete) return;
+        try {
+            await financialService.deleteTransaction(transactionToDelete.id);
+            await refreshData();
+            setIsDeletingTransaction(false);
+            setTransactionToDelete(null);
+        } catch (error) {
+            console.error("Failed to delete transaction", error);
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen w-full">
@@ -121,11 +177,12 @@ const Financial: React.FC = () => {
                         <button
                             onClick={() => {
                                 if (view === 'category') setIsAddingCategory(true);
+                                if (view === 'transaction') setIsAddingTransaction(true);
                                 // Add logic for other views
                             }}
                             className={`px-6 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-black font-bold transition-all shadow-lg flex items-center gap-2 ${view === 'home' ? 'hidden' : ''}`}
                         >
-                            <span>+ {view === 'category' ? 'Category' : 'Add New'}</span>
+                            <span>+ {view === 'category' ? 'Category' : view === 'transaction' ? 'Transaction' : 'Add New'}</span>
                         </button>
                     </div>
                 </div>
@@ -147,7 +204,14 @@ const Financial: React.FC = () => {
                                 onDelete={handleDeleteCategory}
                             />
                         )}
-                        {view === 'transaction' && <TransactionView />}
+                        {view === 'transaction' && (
+                            <TransactionView
+                                transactions={transactions}
+                                categories={categories}
+                                onEdit={handleEditTransaction}
+                                onDelete={handleDeleteTransaction}
+                            />
+                        )}
                         {view === 'budgeting' && <BudgetingView />}
                         {view === 'goals' && <GoalsView />}
                     </>
@@ -173,6 +237,23 @@ const Financial: React.FC = () => {
                 }}
                 onConfirm={confirmDeleteCategory}
                 categoryName={categoryToDelete?.name || ''}
+            />
+
+            <AddTransactionModal
+                isOpen={isAddingTransaction}
+                onClose={() => {
+                    setIsAddingTransaction(false);
+                    setSelectedTransaction(null);
+                }}
+                onSave={handleSaveTransaction}
+                categories={categories}
+                transaction={selectedTransaction}
+            />
+
+            <DeleteTransactionModal
+                isOpen={isDeletingTransaction}
+                onClose={() => setIsDeletingTransaction(false)}
+                onConfirm={confirmDeleteTransaction}
             />
         </div>
     );
