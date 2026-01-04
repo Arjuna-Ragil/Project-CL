@@ -16,6 +16,7 @@ export interface Transaction {
     date: string; // Go time.Time usually serializes to string ISO format
     amount: number;
     description: string;
+    source?: string; // 'income', 'saving', 'invest'
 }
 
 export interface Goal {
@@ -24,8 +25,10 @@ export interface Goal {
     name: string;
     target_amount: number;
     saved_amount: number;
+    target_daily: number; // New field
     status: string;
     description: string;
+    deadline: string; // ISO Date string
 }
 
 export const financialService = {
