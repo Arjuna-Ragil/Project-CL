@@ -16,6 +16,7 @@ export interface Transaction {
     date: string; // Go time.Time usually serializes to string ISO format
     amount: number;
     description: string;
+    source?: string; // 'income', 'saving', 'invest'
 }
 
 export interface Goal {

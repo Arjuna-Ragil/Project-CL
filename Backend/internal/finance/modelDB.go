@@ -17,6 +17,7 @@ type Transaction struct {
 	Category    Category  `gorm:"foreignkey:CategoryID" json:"category"`
 	Date        time.Time `gorm:"not null" json:"date"`
 	Amount      float64   `gorm:"not null" json:"amount"`
+	Source      string    `gorm:"size:255" json:"source"`
 	Description string    `gorm:"size:255;" json:"description"`
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Wallet, TrendingUp, PiggyBank, Pencil, Trash2 } from 'lucide-react';
+import { Target, Wallet, TrendingUp, PiggyBank, Pencil, Trash2, Lock } from 'lucide-react';
 import type { Category } from '../../services/financialService';
 
 interface CategoryViewProps {
@@ -45,20 +45,28 @@ const CategoryView: React.FC<CategoryViewProps> = ({ categories, onEdit, onDelet
 
                             {/* Hover Actions */}
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button
-                                    onClick={() => onEdit?.(cat)}
-                                    className="p-1.5 hover:bg-blue-100 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
-                                    title="Edit"
-                                >
-                                    <Pencil size={14} />
-                                </button>
-                                <button
-                                    onClick={() => onDelete?.(cat.id)}
-                                    className="p-1.5 hover:bg-red-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
-                                    title="Delete"
-                                >
-                                    <Trash2 size={14} />
-                                </button>
+                                {(cat.name === 'Initial Balance') ? (
+                                    <div className="p-1.5 text-slate-300 cursor-not-allowed" title="System Category">
+                                        <Lock size={14} />
+                                    </div>
+                                ) : (
+                                    <>
+                                        <button
+                                            onClick={() => onEdit?.(cat)}
+                                            className="p-1.5 hover:bg-blue-100 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
+                                            title="Edit"
+                                        >
+                                            <Pencil size={14} />
+                                        </button>
+                                        <button
+                                            onClick={() => onDelete?.(cat.id)}
+                                            className="p-1.5 hover:bg-red-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                                            title="Delete"
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     ))

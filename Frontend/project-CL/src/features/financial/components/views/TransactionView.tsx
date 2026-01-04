@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Archive, Pencil, Trash2, Filter, ArrowUpDown, X } from 'lucide-react';
+import { Calendar, Archive, Pencil, Trash2, Filter, ArrowUpDown, X, Lock } from 'lucide-react';
 import type { Transaction, Category } from '../../services/financialService';
 
 interface TransactionViewProps {
@@ -47,8 +47,17 @@ const TransactionView: React.FC<TransactionViewProps> = ({ transactions, categor
         if (filterType !== 'all') {
             result = result.filter(t => {
                 const cat = getCategory(t.category_id);
+                // Hide Internal Reallocations
+                if ((t.source || '').toLowerCase() === 'reallocation') return false;
+
                 return cat?.type === filterType;
             });
+        } else {
+            // Even when 'all' is selected, we should likely filter reallocation unless specific behavior requested
+            // But let's apply it globally or just here? 
+            // Logic: "reallocation one is not needed" implies hiding it generally.
+            // If filterType is 'all', they might want to see technicals, but user said "not needed".
+            result = result.filter(t => (t.source || '').toLowerCase() !== 'reallocation');
         }
 
         // 2. Filter by Category
@@ -168,7 +177,7 @@ const TransactionView: React.FC<TransactionViewProps> = ({ transactions, categor
                             <div className="col-span-2 text-left">Date</div>
                             <div className="col-span-4 text-left">Title (Category)</div>
                             <div className="col-span-2 text-right">Amount</div>
-                            <div className="col-span-2 text-center">Bucket</div>
+                            <div className="col-span-2 text-center">Flow</div>
                             <div className="col-span-1 text-center">Action</div>
                         </div>
                     </div>
@@ -218,36 +227,54 @@ const TransactionView: React.FC<TransactionViewProps> = ({ transactions, categor
                                         </div>
 
                                         <div className={`col-span-2 text-right font-bold text-sm flex items-center justify-end ${cat?.type === 'income' ? 'text-emerald-600' : 'text-slate-700'}`}>
-                                            {cat?.type === 'income' ? '+' : '-'} {formatCurrency(t.amount)}
+                                            {formatCurrency(t.amount)}
                                         </div>
 
                                         <div className="col-span-2 flex items-center justify-center">
-                                            <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize border truncate max-w-full text-center ${cat?.bucket === 'needs' ? 'bg-rose-50 text-rose-600 border-rose-100' :
-                                                cat?.bucket === 'wants' ? 'bg-orange-50 text-orange-600 border-orange-100' :
-                                                    cat?.bucket === 'saving' || cat?.bucket === 'savings' ? 'bg-cyan-50 text-cyan-600 border-cyan-100' :
-                                                        cat?.bucket === 'invest' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' :
-                                                            cat?.type === 'income' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                                                                'bg-slate-100 text-slate-500 border-slate-200'
-                                                }`}>
-                                                {cat?.type === 'income' ? 'Income' : cat?.bucket || 'Unset'}
-                                            </span>
+                                            <div className="flex items-center gap-1.5 text-xs font-medium">
+                                                <span className={`px-2 py-0.5 rounded capitalize ${(t.source || 'income').toLowerCase() === 'income' ? 'bg-emerald-50 text-emerald-600' :
+                                                    (t.source || 'income').toLowerCase().includes('saving') ? 'bg-cyan-50 text-cyan-600' :
+                                                        (t.source || 'income').toLowerCase() === 'reallocation' ? 'bg-amber-50 text-amber-600' :
+                                                            'bg-indigo-50 text-indigo-600'
+                                                    }`}>
+                                                    {t.source || 'Income'}
+                                                </span>
+                                                <span className="text-slate-300">→</span>
+                                                <span className={`px-2 py-0.5 rounded capitalize max-w-[120px] truncate ${cat?.bucket === 'needs' ? 'bg-rose-50 text-rose-600' :
+                                                    cat?.bucket === 'wants' ? 'bg-orange-50 text-orange-600' :
+                                                        cat?.bucket === 'saving' || cat?.bucket === 'savings' ? 'bg-cyan-50 text-cyan-600' :
+                                                            cat?.bucket === 'invest' ? 'bg-indigo-50 text-indigo-600' :
+                                                                'bg-slate-100 text-slate-500'
+                                                    }`}>
+                                                    {cat?.name === 'General Savings' ? 'General Savings' : (cat?.bucket || 'Unset')}
+                                                </span>
+                                            </div>
                                         </div>
 
                                         <div className="col-span-1 flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); onEdit?.(t); }}
-                                                className="p-1.5 hover:bg-blue-100 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
-                                                title="Edit"
-                                            >
-                                                <Pencil size={14} />
-                                            </button>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); onDelete?.(t.id); }}
-                                                className="p-1.5 hover:bg-red-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
-                                                title="Delete"
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
+                                            {/* Lock System Transactions */}
+                                            {(cat?.name === 'General Investment') ? (
+                                                <div className="p-1.5 text-slate-300 cursor-not-allowed" title="System Transaction">
+                                                    <Lock size={14} />
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); onEdit?.(t); }}
+                                                        className="p-1.5 hover:bg-blue-100 text-slate-400 hover:text-blue-600 rounded-lg transition-colors"
+                                                        title="Edit"
+                                                    >
+                                                        <Pencil size={14} />
+                                                    </button>
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); onDelete?.(t.id); }}
+                                                        className="p-1.5 hover:bg-red-100 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
                                 );

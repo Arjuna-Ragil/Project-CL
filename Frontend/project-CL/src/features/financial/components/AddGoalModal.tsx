@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
 import { X, Target, DollarSign, Clock, AlertCircle } from 'lucide-react';
 import type { Goal } from '../services/financialService';
+import { useGoalForm } from '../hooks/useGoalForm';
 
 interface AddGoalModalProps {
     isOpen: boolean;
@@ -10,134 +10,8 @@ interface AddGoalModalProps {
 }
 
 const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, goal }) => {
-    const [name, setName] = useState('');
-    const [targetAmount, setTargetAmount] = useState<string>('');
-    const [savedAmount, setSavedAmount] = useState<string>('');
-    const [targetDaily, setTargetDaily] = useState<string>('');
-    const [deadline, setDeadline] = useState('');
-    const [description, setDescription] = useState('');
-    const [status, setStatus] = useState('active');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    // Initialize logic
-    useEffect(() => {
-        if (isOpen) {
-            if (goal) {
-                // Edit Mode
-                setName(goal.name);
-                setTargetAmount(goal.target_amount.toString());
-                setSavedAmount(goal.saved_amount.toString());
-                setTargetDaily(goal.target_daily.toString()); // Ensure backend sends this
-                setDeadline(goal.deadline ? new Date(goal.deadline).toISOString().split('T')[0] : '');
-                setDescription(goal.description || '');
-                setStatus(goal.status || 'active');
-            } else {
-                // Add Mode
-                setName('');
-                setTargetAmount('');
-                setSavedAmount('0');
-                setTargetDaily('');
-                setDeadline('');
-                setDescription('');
-                setStatus('active');
-            }
-        }
-    }, [isOpen, goal]);
-
-    // Auto-Calculation Logic
-    const calculateDeadline = (target: number, saved: number, daily: number) => {
-        if (daily <= 0) return '';
-        const remaining = target - saved;
-        if (remaining <= 0) return new Date().toISOString().split('T')[0];
-
-        const daysNeeded = Math.ceil(remaining / daily);
-        const date = new Date();
-        date.setDate(date.getDate() + daysNeeded);
-        return date.toISOString().split('T')[0];
-    };
-
-    const calculateDaily = (target: number, saved: number, dateString: string) => {
-        if (!dateString) return '';
-        const remaining = target - saved;
-        if (remaining <= 0) return '0';
-
-        const today = new Date();
-        const futureDate = new Date(dateString);
-
-        // Difference in days
-        const diffTime = futureDate.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays <= 0) return remaining.toString(); // If today or past, need all today
-
-        return (remaining / diffDays).toFixed(2); // Keep decimals for accuracy then maybe round for UI? Let's keep strict
-    };
-
-    // Handlers for "Smart Fields"
-    const handleTargetDailyChange = (val: string) => {
-        setTargetDaily(val);
-        const daily = parseFloat(val);
-        const tgt = parseFloat(targetAmount) || 0;
-        const svd = parseFloat(savedAmount) || 0;
-
-        if (daily > 0 && tgt > svd) {
-            const newDeadline = calculateDeadline(tgt, svd, daily);
-            setDeadline(newDeadline);
-        }
-    };
-
-    const handleDeadlineChange = (val: string) => {
-        setDeadline(val);
-        const tgt = parseFloat(targetAmount) || 0;
-        const svd = parseFloat(savedAmount) || 0;
-
-        if (val && tgt > svd) {
-            const newDaily = calculateDaily(tgt, svd, val);
-            setTargetDaily(newDaily);
-        }
-    };
-
-    const handleTargetAmountChange = (val: string) => {
-        setTargetAmount(val);
-        // If we change target, and we have a daily set, recalculate deadline.
-        // OR if we have deadline set, recalculate daily? 
-        // User requested: "If user input target daily, deadline auto. If deadline input, target daily auto."
-        // Strategy: Use the "Last Touched" logic? 
-        // Simpler: If Daily is set (and valid), prioritize calculating Deadline.
-
-        const tgt = parseFloat(val) || 0;
-        const svd = parseFloat(savedAmount) || 0;
-        const daily = parseFloat(targetDaily);
-
-        if (daily > 0) {
-            const newDeadline = calculateDeadline(tgt, svd, daily);
-            setDeadline(newDeadline);
-        } else if (deadline) {
-            const newDaily = calculateDaily(tgt, svd, deadline);
-            setTargetDaily(newDaily);
-        }
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        try {
-            await onSave({
-                name,
-                target_amount: parseFloat(targetAmount) || 0,
-                saved_amount: parseFloat(savedAmount) || 0,
-                target_daily: parseFloat(targetDaily) || 0,
-                deadline: deadline ? new Date(deadline).toISOString() : null,
-                description,
-                status
-            });
-            onClose();
-        } catch (error) {
-            console.error("Failed to save goal", error);
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+    const { formState, setters, handlers } = useGoalForm(isOpen, goal, onSave, onClose);
+    const { name, targetAmount, savedAmount, targetDaily, deadline, description, status, isSubmitting } = formState;
 
     if (!isOpen) return null;
 
@@ -157,7 +31,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
 
                 {/* Form */}
                 <div className="overflow-y-auto p-6">
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handlers.handleSubmit} className="space-y-5">
                         {/* Name */}
                         <div>
                             <label className="block text-sm font-semibold text-slate-700 mb-1">Goal Name</label>
@@ -165,7 +39,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                                 type="text"
                                 required
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onChange={(e) => setters.setName(e.target.value)}
                                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all outline-none text-slate-700 font-medium placeholder:text-slate-400"
                                 placeholder="e.g. New Macbook"
                             />
@@ -180,11 +54,10 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                                         <DollarSign size={16} />
                                     </div>
                                     <input
-                                        type="number"
+                                        type="text"
                                         required
-                                        min="0"
                                         value={targetAmount}
-                                        onChange={(e) => handleTargetAmountChange(e.target.value)}
+                                        onChange={(e) => handlers.handleTargetAmountChange(e.target.value)}
                                         className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all outline-none text-slate-700 font-medium"
                                         placeholder="0"
                                     />
@@ -197,16 +70,9 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                                         <DollarSign size={16} />
                                     </div>
                                     <input
-                                        type="number"
-                                        min="0"
+                                        type="text"
                                         value={savedAmount}
-                                        onChange={(e) => {
-                                            setSavedAmount(e.target.value);
-                                            // Recalculate remaining logic if needed? 
-                                            // For simplicity, let's just update the dependent field if set.
-                                            if (targetDaily) handleTargetDailyChange(targetDaily);
-                                            else if (deadline) handleDeadlineChange(deadline);
-                                        }}
+                                        onChange={(e) => handlers.handleSavedAmountChange(e.target.value)}
                                         className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all outline-none text-slate-700 font-medium"
                                         placeholder="0"
                                     />
@@ -226,11 +92,9 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                                 <label className="block text-xs font-semibold text-slate-600 mb-1">Target Daily Saving</label>
                                 <div className="relative">
                                     <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
+                                        type="text"
                                         value={targetDaily}
-                                        onChange={(e) => handleTargetDailyChange(e.target.value)}
+                                        onChange={(e) => handlers.handleTargetDailyChange(e.target.value)}
                                         className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none text-slate-700 text-sm"
                                         placeholder="Auto if deadline set"
                                     />
@@ -244,7 +108,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                                     <input
                                         type="date"
                                         value={deadline}
-                                        onChange={(e) => handleDeadlineChange(e.target.value)}
+                                        onChange={(e) => handlers.handleDeadlineChange(e.target.value)}
                                         className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none text-slate-700 text-sm"
                                     />
                                 </div>
@@ -261,7 +125,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                             <label className="block text-sm font-semibold text-slate-700 mb-1">Status</label>
                             <select
                                 value={status}
-                                onChange={(e) => setStatus(e.target.value)}
+                                onChange={(e) => setters.setStatus(e.target.value)}
                                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all outline-none text-slate-700 font-medium bg-white"
                             >
                                 <option value="active">Active (On Progress)</option>
@@ -275,7 +139,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({ isOpen, onClose, onSave, go
                             <label className="block text-sm font-semibold text-slate-700 mb-1">Description <span className="text-slate-400 font-normal">(Optional)</span></label>
                             <textarea
                                 value={description}
-                                onChange={(e) => setDescription(e.target.value)}
+                                onChange={(e) => setters.setDescription(e.target.value)}
                                 rows={3}
                                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all outline-none text-slate-700 resize-none header-input placeholder:text-slate-400"
                                 placeholder="Why do you want this?"

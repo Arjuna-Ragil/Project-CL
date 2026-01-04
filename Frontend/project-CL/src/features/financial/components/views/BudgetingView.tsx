@@ -1,5 +1,5 @@
-import React from 'react';
-import { Target, TrendingUp, AlertCircle, CheckCircle2, PiggyBank, Wallet, Briefcase, Heart } from 'lucide-react';
+import React, { useState } from 'react';
+import { Target, TrendingUp, AlertCircle, CheckCircle2, PiggyBank, Wallet, Briefcase, Heart, ShoppingBag, Leaf, Zap, Coffee } from 'lucide-react';
 import type { DashboardMetrics } from '../../hooks/useFinancialDashboard';
 
 interface BudgetingViewProps {
@@ -8,6 +8,7 @@ interface BudgetingViewProps {
 
 const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
     const { totalIncome, breakdown } = metrics;
+    const [strategy, setStrategy] = useState<'balanced' | 'aggressive' | 'relaxed'>('balanced');
 
     // Helper to format currency
     const formatCurrency = (amount: number) => {
@@ -19,13 +20,39 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
         }).format(amount);
     };
 
-    // Calculate Targets based on 50/30/10/10 Rule
-    // Needs: 50%, Wants: 30%, Saving: 10%, Invest: 10%
+    // Strategy Definitions
+    const strategies = {
+        balanced: {
+            name: "Balanced",
+            description: "50/30/20 Rule",
+            ratios: { needs: 0.5, wants: 0.3, saving: 0.1, invest: 0.1 },
+            icon: Leaf,
+            color: "text-emerald-500 bg-emerald-50"
+        },
+        aggressive: {
+            name: "Saver",
+            description: "Aggressive Saving",
+            ratios: { needs: 0.5, wants: 0.1, saving: 0.2, invest: 0.2 },
+            icon: Zap,
+            color: "text-indigo-500 bg-indigo-50"
+        },
+        relaxed: {
+            name: "Spender",
+            description: "Relaxed Lifestyle",
+            ratios: { needs: 0.5, wants: 0.4, saving: 0.05, invest: 0.05 },
+            icon: Coffee,
+            color: "text-orange-500 bg-orange-50"
+        }
+    };
+
+    const currentStrategy = strategies[strategy];
+
+    // Calculate Targets based on Strategy
     const targets = {
-        needs: totalIncome * 0.50,
-        wants: totalIncome * 0.30,
-        saving: totalIncome * 0.10,
-        invest: totalIncome * 0.10
+        needs: totalIncome * currentStrategy.ratios.needs,
+        wants: totalIncome * currentStrategy.ratios.wants,
+        saving: totalIncome * currentStrategy.ratios.saving,
+        invest: totalIncome * currentStrategy.ratios.invest
     };
 
     // Card Component
@@ -102,10 +129,32 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
                             Budget Advisor
                             <Target className="text-blue-500" size={24} />
                         </h2>
-                        <p className="text-slate-500 mt-1">
+                        <p className="text-slate-500 mt-1 pb-4 md:pb-0">
                             Based on your total income of <span className="font-bold text-slate-700">{formatCurrency(totalIncome)}</span>,
-                            here is the recommended allocation (50/30/10/10 Rule).
+                            using the <span className={`font-bold ${currentStrategy.color.split(' ')[0]}`}>{currentStrategy.name} Mode</span>.
                         </p>
+                    </div>
+
+                    {/* Strategy Selector */}
+                    <div className="flex bg-slate-100 p-1 rounded-xl">
+                        {(Object.keys(strategies) as Array<keyof typeof strategies>).map((key) => {
+                            const s = strategies[key];
+                            const isActive = strategy === key;
+                            const Icon = s.icon;
+                            return (
+                                <button
+                                    key={key}
+                                    onClick={() => setStrategy(key)}
+                                    className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all ${isActive
+                                        ? 'bg-white text-slate-800 shadow-sm ring-1 ring-black/5'
+                                        : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    <Icon size={14} className={isActive ? s.color.split(' ')[0] : ''} />
+                                    <span className="hidden md:inline">{s.name}</span>
+                                </button>
+                            );
+                        })}
                     </div>
 
                     {/* Summary Badge */}
@@ -121,17 +170,17 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
                 {/* Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <BudgetCard
-                        title="Needs (50%)"
+                        title={`Needs (${(currentStrategy.ratios.needs * 100).toFixed(0)}%)`}
                         icon={Heart}
                         actual={breakdown.needs}
-                        target={targets.needs} // Fixed: was breakdown.needs
+                        target={targets.needs}
                         colorClass="text-rose-500"
                         bgClass="bg-rose-50"
                         description="Essentials: Rent, Food, Utilities"
                     />
                     <BudgetCard
-                        title="Wants (30%)"
-                        icon={ShoppingBag} // Need to import ShoppingBag or similar
+                        title={`Wants (${(currentStrategy.ratios.wants * 100).toFixed(0)}%)`}
+                        icon={ShoppingBag}
                         actual={breakdown.wants}
                         target={targets.wants}
                         colorClass="text-orange-500"
@@ -139,7 +188,7 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
                         description="Lifestyle: Dining, Entertainment, Hobbies"
                     />
                     <BudgetCard
-                        title="Savings (10%)"
+                        title={`Savings (${(currentStrategy.ratios.saving * 100).toFixed(0)}%)`}
                         icon={PiggyBank}
                         actual={breakdown.savings}
                         target={targets.saving}
@@ -148,8 +197,8 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
                         description="Short-term: Emergency Fund, Vacations"
                     />
                     <BudgetCard
-                        title="Invest (10%)"
-                        icon={TrendingUp} // Or Chart bar
+                        title={`Invest (${(currentStrategy.ratios.invest * 100).toFixed(0)}%)`}
+                        icon={TrendingUp}
                         actual={breakdown.invest}
                         target={targets.invest}
                         colorClass="text-indigo-500"
@@ -211,7 +260,5 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ metrics }) => {
     );
 };
 
-// Missing Import fix
-import { ShoppingBag } from 'lucide-react';
-
+// Removed trailing import since it's now in the main import statement
 export default BudgetingView;
