@@ -16,10 +16,12 @@ import AddCategoryModal from './components/AddCategoryModal';
 import DeleteCategoryModal from './components/DeleteCategoryModal';
 import AddTransactionModal from './components/AddTransactionModal';
 import DeleteTransactionModal from './components/DeleteTransactionModal';
+import AddGoalModal from './components/AddGoalModal';
+import DeleteGoalModal from './components/DeleteGoalModal';
 
 const Financial: React.FC = () => {
     const [view, setView] = useState<'home' | 'category' | 'transaction' | 'budgeting' | 'goals'>('home');
-    const { metrics, loading, error, categories, transactions, refreshData } = useFinancialDashboard();
+    const { metrics, loading, error, categories, transactions, goals, refreshData } = useFinancialDashboard();
 
     // Modal States
     const [isAddingCategory, setIsAddingCategory] = useState(false);
@@ -32,6 +34,12 @@ const Financial: React.FC = () => {
     const [selectedTransaction, setSelectedTransaction] = useState<any | null>(null);
     const [transactionToDelete, setTransactionToDelete] = useState<any | null>(null);
     const [isDeletingTransaction, setIsDeletingTransaction] = useState(false);
+
+    // Goal States
+    const [isAddingGoal, setIsAddingGoal] = useState(false);
+    const [isDeletingGoal, setIsDeletingGoal] = useState(false);
+    const [selectedGoal, setSelectedGoal] = useState<any | null>(null);
+    const [goalToDelete, setGoalToDelete] = useState<any | null>(null);
 
     // Handlers
     const handleSaveTransaction = async (data: { category_id: number; amount: number; date: string; description: string }) => {
@@ -134,6 +142,53 @@ const Financial: React.FC = () => {
         }
     };
 
+    // Goal Actions
+    const handleSaveGoal = async (data: any) => {
+        try {
+            if (selectedGoal) {
+                await financialService.updateGoal(selectedGoal.id, {
+                    ...data,
+                    user_id: 1 // TODO: Auth
+                });
+            } else {
+                await financialService.createGoal({
+                    ...data,
+                    user_id: 1 // TODO: Auth
+                });
+            }
+            await refreshData();
+            setIsAddingGoal(false);
+            setSelectedGoal(null);
+        } catch (error) {
+            console.error("Failed to save goal", error);
+        }
+    };
+
+    const handleEditGoal = (goal: any) => {
+        setSelectedGoal(goal);
+        setIsAddingGoal(true);
+    };
+
+    const handleDeleteGoal = (id: number) => {
+        const goal = goals.find(g => g.id === id);
+        if (goal) {
+            setGoalToDelete(goal);
+            setIsDeletingGoal(true);
+        }
+    };
+
+    const confirmDeleteGoal = async () => {
+        if (!goalToDelete) return;
+        try {
+            await financialService.deleteGoal(goalToDelete.id);
+            await refreshData();
+            setIsDeletingGoal(false);
+            setGoalToDelete(null);
+        } catch (error) {
+            console.error("Failed to delete goal", error);
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen w-full">
@@ -178,11 +233,11 @@ const Financial: React.FC = () => {
                             onClick={() => {
                                 if (view === 'category') setIsAddingCategory(true);
                                 if (view === 'transaction') setIsAddingTransaction(true);
-                                // Add logic for other views
+                                if (view === 'goals') setIsAddingGoal(true);
                             }}
                             className={`px-6 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-black font-bold transition-all shadow-lg flex items-center gap-2 ${view === 'home' ? 'hidden' : ''}`}
                         >
-                            <span>+ {view === 'category' ? 'Category' : view === 'transaction' ? 'Transaction' : 'Add New'}</span>
+                            <span>+ {view === 'category' ? 'Category' : view === 'transaction' ? 'Transaction' : view === 'goals' ? 'New Goal' : 'Add New'}</span>
                         </button>
                     </div>
                 </div>
@@ -213,7 +268,14 @@ const Financial: React.FC = () => {
                             />
                         )}
                         {view === 'budgeting' && <BudgetingView metrics={metrics} />}
-                        {view === 'goals' && <GoalsView />}
+                        {view === 'goals' && (
+                            <GoalsView
+                                goals={goals}
+                                onEdit={handleEditGoal}
+                                onDelete={handleDeleteGoal}
+                                onAdd={() => setIsAddingGoal(true)}
+                            />
+                        )}
                     </>
                 )}
             </div>
@@ -254,6 +316,25 @@ const Financial: React.FC = () => {
                 isOpen={isDeletingTransaction}
                 onClose={() => setIsDeletingTransaction(false)}
                 onConfirm={confirmDeleteTransaction}
+            />
+
+            <AddGoalModal
+                isOpen={isAddingGoal}
+                onClose={() => {
+                    setIsAddingGoal(false);
+                    setSelectedGoal(null);
+                }}
+                onSave={handleSaveGoal}
+                goal={selectedGoal}
+            />
+
+            <DeleteGoalModal
+                isOpen={isDeletingGoal}
+                onClose={() => {
+                    setIsDeletingGoal(false);
+                    setGoalToDelete(null);
+                }}
+                onConfirm={confirmDeleteGoal}
             />
         </div>
     );

@@ -24,8 +24,10 @@ export interface Goal {
     name: string;
     target_amount: number;
     saved_amount: number;
+    target_daily: number; // New field
     status: string;
     description: string;
+    deadline: string; // ISO Date string
 }
 
 export const financialService = {
