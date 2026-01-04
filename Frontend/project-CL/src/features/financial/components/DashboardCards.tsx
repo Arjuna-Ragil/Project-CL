@@ -120,7 +120,7 @@ export const DashboardCards: React.FC<DashboardCardsProps> = ({ metrics, onViewC
                     <StatRow
                         title="Total Savings"
                         value={formatCurrency(metrics.goalsTotalSaved)}
-                        desc="Accumulated in Goals"
+                        desc="All Savings & Goals"
                         icon={<PiggyBank size={32} />}
                         color="bg-emerald-50 text-emerald-600"
                     />
