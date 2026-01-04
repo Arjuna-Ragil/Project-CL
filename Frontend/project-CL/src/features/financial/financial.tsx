@@ -212,7 +212,7 @@ const Financial: React.FC = () => {
                                 onDelete={handleDeleteTransaction}
                             />
                         )}
-                        {view === 'budgeting' && <BudgetingView />}
+                        {view === 'budgeting' && <BudgetingView metrics={metrics} />}
                         {view === 'goals' && <GoalsView />}
                     </>
                 )}
