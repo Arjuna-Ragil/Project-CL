@@ -83,9 +83,9 @@ export const useFinancialDashboard = () => {
             } else {
                 expense += tx.amount;
                 // Add to breakdown
-                // Exclude Reallocations from Budget Breakdown
-                // If source is 'General Savings' or 'Reallocation', it's moving existing money, not new spending/saving from income.
-                const isReallocation = (tx.source === 'General Savings' || tx.source === 'Reallocation');
+                // Exclude generic 'Reallocation' from Budget Breakdown
+                // But allow 'General Savings' as it's a valid funding source for Investments/Spending
+                const isReallocation = (tx.source === 'Reallocation');
 
                 if (!isReallocation) {
                     switch (bucket) {
