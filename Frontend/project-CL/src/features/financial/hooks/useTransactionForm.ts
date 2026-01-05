@@ -38,20 +38,50 @@ export const useTransactionForm = (
     }, [isOpen, transaction]);
 
     const getAvailableBalance = (sourceName: string) => {
-        let targetCategoryName = '';
-        if (sourceName === 'General Savings') targetCategoryName = 'General Savings';
-        if (sourceName === 'invest') targetCategoryName = 'General Investment';
+        if (sourceName === 'General Savings') {
+            const category = categories.find(c => c.name === 'General Savings');
+            if (!category) return 0;
+            return (transactions || [])
+                .filter(t => t.category_id === category.id)
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
 
-        if (!targetCategoryName) return 0;
+        if (sourceName === 'invest') {
+            // Sum all categories in 'invest' bucket
+            const investCategories = categories.filter(c => c.bucket === 'invest');
+            const investCatIds = investCategories.map(c => c.id);
 
-        const category = categories.find(c => c.name === targetCategoryName);
-        if (!category) return 0;
+            return (transactions || [])
+                .filter(t => investCatIds.includes(t.category_id))
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
 
-        const balance = (transactions || [])
-            .filter((t: Transaction) => t.category_id === category.id)
-            .reduce((sum: number, t: Transaction) => sum + t.amount, 0);
+        if (sourceName === 'income') {
+            // Calculate Wallet Balance: Income - Expense
+            // Replicating logic from useFinancialDashboard
+            let income = 0;
+            let expense = 0;
 
-        return balance;
+            // Helper map
+            const categoryMap = new Map<number, string>();
+            categories.forEach(c => categoryMap.set(c.id, c.type));
+
+            (transactions || []).forEach(tx => {
+                const type = categoryMap.get(tx.category_id) || 'expense';
+                if (type === 'income') {
+                    income += tx.amount;
+                } else {
+                    // Exclude Reallocations from raw expense sum to match dashboard balance
+                    const isReallocation = (tx.source === 'Reallocation');
+                    if (!isReallocation) {
+                        expense += tx.amount;
+                    }
+                }
+            });
+            return income - expense;
+        }
+
+        return 0;
     };
 
     const handleAmountChange = (val: string) => {
@@ -75,13 +105,21 @@ export const useTransactionForm = (
                 setError(`Insufficient General Savings! Available: ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(balance)}`);
                 return;
             }
-        }
-
-        if (source === 'invest') {
+        } else if (source === 'invest') {
             const balance = getAvailableBalance('invest');
             if (valAmount > balance) {
                 setError(`Insufficient Investment Funds! Available: ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(balance)}`);
                 return;
+            }
+        } else if (source === 'income') {
+            // Validation: Income -> Expense check (Wallet Balance)
+            const targetCat = categories.find(c => c.id === Number(categoryId));
+            if (targetCat && targetCat.type !== 'income') {
+                const balance = getAvailableBalance('income');
+                if (valAmount > balance) {
+                    setError(`Insufficient Wallet Balance! Available: ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(balance)}`);
+                    return;
+                }
             }
         }
 
