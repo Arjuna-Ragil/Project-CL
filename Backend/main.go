@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
+	auth2 "personal-erp-backend/controller/auth"
 	"personal-erp-backend/database"
 	"personal-erp-backend/internal/academic"
-	"personal-erp-backend/internal/auth"
 	"personal-erp-backend/internal/finance"
 	"time"
 
@@ -16,7 +16,7 @@ func main() {
 	database.ConnectDB()
 
 	err := database.DB.AutoMigrate(
-		&auth.User{},
+		&auth2.User{},
 		&academic.Subject{},
 		&academic.Task{},
 		&academic.Note{},
@@ -40,7 +40,7 @@ func main() {
 	}))
 
 	api := r.Group("/api")
-	api.Use(auth.Middleware())
+	api.Use(auth2.RequireAuth)
 	{
 		academic.RegisterRoutes(api)
 		finance.RegisterRouter(api)
