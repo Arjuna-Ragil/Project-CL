@@ -8,6 +8,7 @@ import Academic from './features/academic/academic'
 import SidebarLayout from './layouts/SidebarLayout'
 import { SubjectProvider } from './features/academic/hooks/useSubject'
 import Financial from './features/financial/financial'
+import Auth from './features/auth/Auth'
 
 const router = createBrowserRouter([
   {
@@ -26,6 +27,10 @@ const router = createBrowserRouter([
         element: <Financial />,
       },
     ]
+  },
+  {
+    path: '/auth',
+    element: <Auth />,
   }
 ])
 createRoot(document.getElementById('root')!).render(
