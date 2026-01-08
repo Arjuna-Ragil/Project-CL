@@ -1,6 +1,8 @@
 import { NavLink } from "react-router";
+import { useAuth } from "../features/auth/context/AuthContext";
 
 export default function Sidebar() {
+    const { logout } = useAuth();
     const links = [
         { name: "Home", path: "/", icon: "🏠" },
         { name: "Academic", path: "/academic", icon: "🎓" },
@@ -33,6 +35,15 @@ export default function Sidebar() {
                     </NavLink>
                 ))}
             </nav>
+            <div className="p-4 border-t border-slate-800">
+                <button
+                    onClick={logout}
+                    className="w-full flex items-center px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-red-400 transition-all duration-200 whitespace-nowrap overflow-hidden"
+                >
+                    <span className="text-xl min-w-[24px] flex justify-center">🚪</span>
+                    <span className="font-medium ml-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">Logout</span>
+                </button>
+            </div>
             <div className="p-4 border-t border-slate-800 whitespace-nowrap overflow-hidden">
                 <div className="px-4 py-2 text-xs text-slate-500 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     v1.0.0
