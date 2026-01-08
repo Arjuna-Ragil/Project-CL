@@ -1,4 +1,4 @@
-import { Mail, Lock } from 'lucide-react';
+import { Lock, User } from 'lucide-react';
 import { Input } from './Input';
 import { Button } from './Button';
 import { useLogin } from '../hooks/useLogin';
@@ -13,15 +13,17 @@ export function LoginForm({ onRegisterClick }: LoginFormProps) {
     return (
         <form onSubmit={handleLogin} className="space-y-4">
             <Input
-                label="Email"
-                type="email"
-                placeholder="name@example.com"
-                icon={Mail}
+                label="Username"
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                icon={User}
                 required
             />
             <Input
                 label="Password"
                 type="password"
+                name="password"
                 placeholder="Enter your password"
                 icon={Lock}
                 required

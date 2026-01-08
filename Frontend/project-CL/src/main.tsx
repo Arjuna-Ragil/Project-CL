@@ -9,34 +9,49 @@ import SidebarLayout from './layouts/SidebarLayout'
 import { SubjectProvider } from './features/academic/hooks/useSubject'
 import Financial from './features/financial/financial'
 import Auth from './features/auth/Auth'
+import { AuthProvider } from './features/auth/context/AuthContext'
+import ProtectedRoute from './features/auth/components/ProtectedRoute'
+import PublicOnlyRoute from './features/auth/components/PublicOnlyRoute'
 
 const router = createBrowserRouter([
   {
-    element: <SidebarLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: '/',
-        element: <Home />,
-      },
-      {
-        path: '/academic',
-        element: <Academic />,
-      },
-      {
-        path: '/finance',
-        element: <Financial />,
-      },
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: '/',
+            element: <Home />,
+          },
+          {
+            path: '/academic',
+            element: <Academic />,
+          },
+          {
+            path: '/finance',
+            element: <Financial />,
+          },
+        ]
+      }
     ]
   },
   {
-    path: '/auth',
-    element: <Auth />,
+    element: <PublicOnlyRoute />,
+    children: [
+      {
+        path: '/auth',
+        element: <Auth />,
+      }
+    ]
   }
 ])
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SubjectProvider>
-      <RouterProvider router={router} />
-    </SubjectProvider>
+    <AuthProvider>
+      <SubjectProvider>
+        <RouterProvider router={router} />
+      </SubjectProvider>
+    </AuthProvider>
   </StrictMode>,
 )

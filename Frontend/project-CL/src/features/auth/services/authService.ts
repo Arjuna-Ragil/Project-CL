@@ -1,12 +1,29 @@
+import api from '../../../services/api';
+
+export interface LoginResponse {
+    token: string;
+    message: string;
+}
+
+export interface RegisterResponse {
+    user: {
+        ID: number;
+        Username: string;
+        Email: string;
+    };
+}
+
 export const authService = {
     login: async (data: any) => {
-        // Placeholder for login logic
-        console.log('Login service called', data);
-        return Promise.resolve({ user: { name: 'User' }, token: 'jwt-token' });
+        const response = await api.post<LoginResponse>('/login', data);
+        return response.data;
     },
     register: async (data: any) => {
-        // Placeholder for register logic
-        console.log('Register service called', data);
-        return Promise.resolve({ user: { name: 'User' }, token: 'jwt-token' });
+        const response = await api.post<RegisterResponse>('/register', data);
+        return response.data;
+    },
+    logout: async () => {
+        const response = await api.post('/logout');
+        return response.data;
     }
 };

@@ -1,19 +1,29 @@
 import { useState } from 'react';
 import { authService } from '../services/authService';
 
-export const useRegister = () => {
+interface UseRegisterProps {
+    onSuccess?: () => void;
+}
+
+export const useRegister = ({ onSuccess }: UseRegisterProps = {}) => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const handleRegister = async (e: React.FormEvent) => {
+    const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
+
+        const formData = new FormData(e.currentTarget);
+        const data = Object.fromEntries(formData);
+
         try {
-            await authService.register({});
-            // Handle navigation or state update here
-        } catch (err) {
-            setError('Registration failed');
+            await authService.register(data);
+            if (onSuccess) {
+                onSuccess();
+            }
+        } catch (err: any) {
+            setError(err.response?.data?.error || 'Registration failed');
         } finally {
             setIsLoading(false);
         }

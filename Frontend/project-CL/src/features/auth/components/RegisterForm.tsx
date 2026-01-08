@@ -8,20 +8,22 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onLoginClick }: RegisterFormProps) {
-    const { handleRegister, isLoading, error } = useRegister();
+    const { handleRegister, isLoading, error } = useRegister({ onSuccess: onLoginClick });
 
     return (
         <form onSubmit={handleRegister} className="space-y-4">
             <Input
-                label="Full Name"
+                label="Username"
                 type="text"
-                placeholder="John Doe"
+                name="username"
+                placeholder="Choose a username"
                 icon={User}
                 required
             />
             <Input
                 label="Email"
                 type="email"
+                name="email"
                 placeholder="name@example.com"
                 icon={Mail}
                 required
@@ -29,6 +31,7 @@ export function RegisterForm({ onLoginClick }: RegisterFormProps) {
             <Input
                 label="Password"
                 type="password"
+                name="password"
                 placeholder="Create a password"
                 icon={Lock}
                 required
