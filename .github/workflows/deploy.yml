@@ -4,11 +4,14 @@ on:
   push:
     branches:
       - main
+      - dev
 
 jobs:
-  deploy:
-    name: Build and Deploy
+  deploy-dev:
+    name: Build and Deploy Development
+    if: github.ref == 'refs/heads/dev'
     runs-on: self-hosted
+    environment: Development
 
     steps:
       - name: Checkout
@@ -27,8 +30,40 @@ jobs:
       - name: Restart docker
         run: |
           echo "Restarting docker"
-          docker compose down
-          docker compose up -d --build
+          docker compose -f docker-compose.dev.yml down
+          docker compose -f docker-compose.dev.yml up -d --build
+          echo "Docker restarted"
+
+      - name: Clean up
+        run: |
+          echo "Cleaning up"
+          docker image prune -f
+
+  deploy-production:
+    name: Build and Deploy Production
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: Production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create project env
+        run: |
+          echo "${{ secrets.ENV_FILE }}" > .env
+
+      - name: Create fe env
+        run: |
+          cd Frontend/project-CL 
+          echo "${{ secrets.VITE_ENV_FILE }}" > .env.production
+          cat .env.production
+
+      - name: Restart docker
+        run: |
+          echo "Restarting docker"
+          docker compose -f docker-compose.prod.yml down
+          docker compose -f docker-compose.prod.yml up -d --build
           echo "Docker restarted"
 
       - name: Clean up

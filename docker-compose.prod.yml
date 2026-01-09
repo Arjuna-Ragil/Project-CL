@@ -4,7 +4,7 @@ services:
   # --- DATABASE ---
   db:
     image: postgres:15-alpine
-    container_name: cl_database
+    container_name: cl_database_production
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -18,7 +18,7 @@ services:
   # --- BACKEND (GOLANG) ---
   backend:
     build: ./Backend
-    container_name: cl_backend
+    container_name: cl_backend_production
     restart: always
     ports:
       - "8080:8080"
@@ -34,7 +34,7 @@ services:
   # --- FRONTEND (REACT) ---
   frontend:
     build: ./Frontend/project-CL
-    container_name: cl_frontend
+    container_name: cl_frontend_production
     restart: always
     ports:
       - "3000:80"
