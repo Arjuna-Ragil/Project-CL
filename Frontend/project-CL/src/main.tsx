@@ -13,6 +13,7 @@ import { AuthProvider } from './features/auth/context/AuthContext'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import PublicOnlyRoute from './features/auth/components/PublicOnlyRoute'
 
+// --- ROUTER ---
 const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
