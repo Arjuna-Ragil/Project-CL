@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD} 
       POSTGRES_DB: ${DB_NAME}
     volumes:
-      - pg_data:/var/lib/postgresql/data_prod
+      - pg_data_prod:/var/lib/postgresql/data
     networks:
       - erp_network_prod
 
