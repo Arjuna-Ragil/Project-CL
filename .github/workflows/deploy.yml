@@ -30,8 +30,8 @@ jobs:
       - name: Restart docker
         run: |
           echo "Restarting docker"
-          docker compose -f docker-compose.dev.yml down
-          docker compose -f docker-compose.dev.yml up -d --build
+          docker compose -p core-life-dev -f docker-compose.dev.yml down
+          docker compose -p core-life-dev -f docker-compose.dev.yml up -d --build
           echo "Docker restarted"
 
       - name: Clean up
@@ -62,8 +62,8 @@ jobs:
       - name: Restart docker
         run: |
           echo "Restarting docker"
-          docker compose -f docker-compose.prod.yml down
-          docker compose -f docker-compose.prod.yml up -d --build
+          docker compose -p core-life-prod -f docker-compose.prod.yml down
+          docker compose -p core-life-prod -f docker-compose.prod.yml up -d --build
           echo "Docker restarted"
 
       - name: Clean up
