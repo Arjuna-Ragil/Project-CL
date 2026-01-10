@@ -1,0 +1,49 @@
+services:
+  # --- DATABASE ---
+  db:
+    image: postgres:15-alpine
+    container_name: cl_database_production
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD} 
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - erp_network
+
+  # --- BACKEND (GOLANG) ---
+  backend:
+    build: ./Backend
+    container_name: cl_backend_production
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      - AUTH_MODE=false
+    networks:
+      - erp_network
+
+  # --- FRONTEND (REACT) ---
+  frontend:
+    build: ./Frontend/project-CL
+    container_name: cl_frontend_production
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - erp_network
+
+volumes:
+  pg_data:
+
+networks:
+  erp_network:
+    driver: bridge

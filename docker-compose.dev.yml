@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   # --- DATABASE ---
   db:
     image: postgres:15-alpine
-    container_name: cl_database
+    container_name: cl_database_development
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -18,26 +16,24 @@ services:
   # --- BACKEND (GOLANG) ---
   backend:
     build: ./Backend
-    container_name: cl_backend
+    container_name: cl_backend_development
     restart: always
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       - db
     env_file:
       - .env
-    environment:
-      - AUTH_MODE=false
     networks:
       - erp_network
 
   # --- FRONTEND (REACT) ---
   frontend:
     build: ./Frontend/project-CL
-    container_name: cl_frontend
+    container_name: cl_frontend_development
     restart: always
     ports:
-      - "3000:80"
+      - "3001:80"
     depends_on:
       - backend
     networks:
