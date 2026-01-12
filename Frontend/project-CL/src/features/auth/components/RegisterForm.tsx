@@ -1,4 +1,4 @@
-import { Mail, Lock, User } from 'lucide-react';
+import { Mail, Lock, User, Phone, MapPin, Send } from 'lucide-react';
 import { Input } from './Input';
 import { Button } from './Button';
 import { useRegister } from '../hooks/useRegister';
@@ -12,6 +12,23 @@ export function RegisterForm({ onLoginClick }: RegisterFormProps) {
 
     return (
         <form onSubmit={handleRegister} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+                <Input
+                    label="First Name"
+                    type="text"
+                    name="first_name"
+                    placeholder="First Name"
+                    required
+                />
+                <Input
+                    label="Last Name"
+                    type="text"
+                    name="last_name"
+                    placeholder="Last Name"
+                    required
+                />
+            </div>
+
             <Input
                 label="Username"
                 type="text"
@@ -20,6 +37,7 @@ export function RegisterForm({ onLoginClick }: RegisterFormProps) {
                 icon={User}
                 required
             />
+
             <Input
                 label="Email"
                 type="email"
@@ -28,6 +46,34 @@ export function RegisterForm({ onLoginClick }: RegisterFormProps) {
                 icon={Mail}
                 required
             />
+
+            <div className="grid grid-cols-2 gap-4">
+                <Input
+                    label="Phone Number"
+                    type="tel"
+                    name="phone_number"
+                    placeholder="+1 234..."
+                    icon={Phone}
+                    required
+                />
+                <Input
+                    label="Country"
+                    type="text"
+                    name="country"
+                    placeholder="Country"
+                    icon={MapPin}
+                    required
+                />
+            </div>
+
+            <Input
+                label="Telegram Username"
+                type="text"
+                name="tele_username"
+                placeholder="@username"
+                icon={Send}
+            />
+
             <Input
                 label="Password"
                 type="password"

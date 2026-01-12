@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { RouterProvider } from 'react-router'
 import Home from './pages/home'
+import Profile from './pages/profile'
 import { createBrowserRouter } from 'react-router'
 import Academic from './features/academic/academic'
 import SidebarLayout from './layouts/SidebarLayout'
@@ -32,6 +33,10 @@ const router = createBrowserRouter([
           {
             path: '/finance',
             element: <Financial />,
+          },
+          {
+            path: '/profile',
+            element: <Profile />,
           },
         ]
       }

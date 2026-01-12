@@ -1,8 +1,22 @@
 import Header from "../components/Header";
 import ModuleCard from "../components/ModuleCard";
 import Card from "../components/Card";
+import { useFinancialDashboard } from "../features/financial/hooks/useFinancialDashboard";
+import { useAcademicDashboard } from "../features/academic/hooks/useAcademicDashboard";
 
 export default function Home() {
+    const { metrics: finMetrics, loading: finLoading } = useFinancialDashboard();
+    const { metrics: acadMetrics, loading: acadLoading } = useAcademicDashboard();
+
+    const formatCurrency = (val: number) => {
+        if (Math.abs(val) >= 1_000_000_000) {
+            return `Rp ${(val / 1_000_000_000).toFixed(1)}B`;
+        } else if (Math.abs(val) >= 1_000_000) {
+            return `Rp ${(val / 1_000_000).toFixed(1)}M`;
+        }
+        return `Rp ${(val / 1000).toFixed(0)}k`;
+    };
+
     return (
         <div className="min-h-screen bg-slate-50 p-8 font-sans">
             <div className="max-w-6xl mx-auto space-y-8">
@@ -12,18 +26,30 @@ export default function Home() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <Card className="bg-linear-to-br from-indigo-500 to-purple-600 border-none text-white">
                         <div className="text-indigo-100 text-sm font-medium mb-1">Total Assets</div>
-                        <div className="text-3xl font-bold">RP 12.5M</div>
-                        <div className="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">+2.5% this month</div>
+                        <div className="text-3xl font-bold">
+                            {finLoading ? "Loading..." : formatCurrency(finMetrics.balance)}
+                        </div>
+                        <div className="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">
+                            {finLoading ? "..." : (finMetrics.totalIncome > 0 ? "Active" : "No Income")}
+                        </div>
                     </Card>
                     <Card>
                         <div className="text-slate-500 text-sm font-medium mb-1">Pending Tasks</div>
-                        <div className="text-3xl font-bold text-slate-900">5</div>
-                        <div className="mt-4 text-xs text-orange-600 bg-orange-50 inline-block px-2 py-1 rounded font-medium">3 High Priority</div>
+                        <div className="text-3xl font-bold text-slate-900">
+                            {acadLoading ? "..." : acadMetrics.pendingTasks}
+                        </div>
+                        <div className="mt-4 text-xs text-orange-600 bg-orange-50 inline-block px-2 py-1 rounded font-medium">
+                            {acadLoading ? "..." : `${acadMetrics.upcomingDeadlines.length} Upcoming`}
+                        </div>
                     </Card>
                     <Card>
                         <div className="text-slate-500 text-sm font-medium mb-1">Academic Status</div>
-                        <div className="text-3xl font-bold text-slate-900">3.8 GPA</div>
-                        <div className="mt-4 text-xs text-green-600 bg-green-50 inline-block px-2 py-1 rounded font-medium">Excellent</div>
+                        <div className="text-3xl font-bold text-slate-900">
+                            {acadLoading ? "..." : `${acadMetrics.gpa.toFixed(2)} GPA`}
+                        </div>
+                        <div className="mt-4 text-xs text-green-600 bg-green-50 inline-block px-2 py-1 rounded font-medium">
+                            {acadLoading ? "..." : `${acadMetrics.totalSks} SKS Completed`}
+                        </div>
                     </Card>
                 </div>
 
@@ -56,28 +82,16 @@ export default function Home() {
                             }
                             color="bg-emerald-50 text-emerald-600"
                         />
-                        <ModuleCard
-                            title="Projects"
-                            description="Manage personal and academic projects."
-                            to="/projects"
-                            icon={
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+
+                        {/* More Modules Placeholder */}
+                        <div className="flex flex-col items-center justify-center p-6 bg-slate-100 rounded-xl border-2 border-dashed border-slate-300 h-full min-h-[160px]">
+                            <div className="text-slate-400 mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                 </svg>
-                            }
-                            color="bg-amber-50 text-amber-600"
-                        />
-                        <ModuleCard
-                            title="Inventory"
-                            description="Keep track of personal items and assets."
-                            to="/inventory"
-                            icon={
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                                </svg>
-                            }
-                            color="bg-rose-50 text-rose-600"
-                        />
+                            </div>
+                            <span className="text-slate-500 font-medium">More modules to come</span>
+                        </div>
                     </div>
                 </div>
             </div>

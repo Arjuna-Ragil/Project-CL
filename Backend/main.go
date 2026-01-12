@@ -6,6 +6,7 @@ import (
 	"personal-erp-backend/database"
 	"personal-erp-backend/internal/academic"
 	"personal-erp-backend/internal/finance"
+	"personal-erp-backend/internal/profile"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -16,7 +17,7 @@ func main() {
 	database.ConnectDB()
 
 	err := database.DB.AutoMigrate(
-		&auth2.User{},
+		&profile.User{},
 		&academic.Subject{},
 		&academic.Task{},
 		&academic.Note{},
@@ -49,6 +50,7 @@ func main() {
 	protected := r.Group("/api")
 	protected.Use(auth2.RequireAuth)
 	{
+		profile.RegisterRouter(protected)
 		academic.RegisterRoutes(protected)
 		finance.RegisterRouter(protected)
 	}
