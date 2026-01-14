@@ -15,6 +15,7 @@ import (
 
 func main() {
 	database.ConnectDB()
+	database.InitBucket()
 
 	err := database.DB.AutoMigrate(
 		&profile.User{},
