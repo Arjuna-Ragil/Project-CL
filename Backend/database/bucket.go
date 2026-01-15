@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"mime/multipart"
+	"os"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -12,9 +13,9 @@ import (
 )
 
 func InitBucket() *minio.Client {
-	endpoint := "127.0.0.1:8333"
-	accessKeyID := ""
-	secretAccessKey := ""
+	endpoint := os.Getenv("BUCKET_ENDPOINT")
+	accessKeyID := os.Getenv("BUCKET_ACCESS_KEY")
+	secretAccessKey := os.Getenv("BUCKET_SECRET_KEY")
 	useSSL := false
 
 	minioClient, err := minio.New(endpoint, &minio.Options{
@@ -31,6 +32,10 @@ func InitBucket() *minio.Client {
 func UploadFile(client *minio.Client, file *multipart.FileHeader) (string, error) {
 	ctx := context.Background()
 	bucketName := "user-profile"
+	publicDomain := os.Getenv("BUCKET_PUBLIC_DOMAIN")
+	if publicDomain == "" {
+		publicDomain = "http://localhost:8334"
+	}
 
 	src, err := file.Open()
 	if err != nil {
@@ -65,6 +70,6 @@ func UploadFile(client *minio.Client, file *multipart.FileHeader) (string, error
 		return "", err
 	}
 	log.Println("Successfully uploaded file:", info)
-	fileURL := fmt.Sprintf("http://localhost:8333/%s/%s", bucketName, objectName)
+	fileURL := fmt.Sprintf("%s/%s/%s", publicDomain, bucketName, objectName)
 	return fileURL, nil
 }
