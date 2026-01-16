@@ -39,7 +39,7 @@ services:
     networks:
       - erp_network_dev
 
-  # --- BUCKET (SEAWEDDFS) ---
+  # --- BUCKETS (SEAWEDDFS) ---
   seaweedfs:
     image: chrislusf/seaweedfs
     container_name: cl_bucket_dev
