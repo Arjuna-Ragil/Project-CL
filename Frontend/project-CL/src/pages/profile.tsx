@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { User, Mail, Shield, Camera, Save, Phone, MapPin, Send } from 'lucide-react';
 import Card from '../components/Card';
 import Input from '../components/Input';
@@ -21,7 +21,9 @@ export default function Profile() {
         currentPassword: '',
         newPassword: '',
         confirmPassword: '',
+        profile_url: '',
     });
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -36,6 +38,7 @@ export default function Profile() {
                     phone_number: user.phone_number || '',
                     country: user.country || '',
                     tele_username: user.tele_username || '',
+                    profile_url: user.profile_url || '',
                 }));
             } catch (error) {
                 console.error("Failed to fetch user:", error);
@@ -69,6 +72,30 @@ export default function Profile() {
         }
     };
 
+    const handleImageClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        // Optional: specific max size check or type check
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit example
+            alert("File size too large (max 5MB)");
+            return;
+        }
+
+        try {
+            // Optimistic UI update or loading state could go here
+            const url = await profileService.uploadAvatar(file);
+            setFormData(prev => ({ ...prev, profile_url: url }));
+        } catch (error) {
+            console.error("Failed to upload avatar:", error);
+            alert("Failed to upload avatar");
+        }
+    };
+
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 min-h-screen flex flex-col justify-center">
             {/* Header */}
@@ -81,11 +108,29 @@ export default function Profile() {
                 {/* Left Column - Profile Card */}
                 <div className="md:col-span-1 space-y-6">
                     <Card className="flex flex-col items-center text-center p-8">
-                        <div className="relative group cursor-pointer mb-4">
-                            <div className="w-32 h-32 rounded-full bg-indigo-100 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden">
-                                <span className="text-4xl font-bold text-indigo-600">
-                                    {formData.username.charAt(0).toUpperCase()}
-                                </span>
+                        <div
+                            className="relative group cursor-pointer mb-4"
+                            onClick={handleImageClick}
+                        >
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                            />
+                            <div className="w-32 h-32 rounded-full bg-indigo-100 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden relative">
+                                {formData.profile_url ? (
+                                    <img
+                                        src={formData.profile_url}
+                                        alt="Profile"
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="text-4xl font-bold text-indigo-600">
+                                        {formData.username.charAt(0).toUpperCase()}
+                                    </span>
+                                )}
                             </div>
                             <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                                 <Camera className="text-white w-8 h-8" />

@@ -10,4 +10,5 @@ type User struct {
 	PhoneNumber  string `gorm:"size:255" json:"phone_number"`
 	Country      string `gorm:"size:255" json:"country"`
 	TeleUsername string `gorm:"size:255" json:"tele_username"`
+	ProfileURL   string `json:"profile_url"`
 }
