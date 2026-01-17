@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"personal-erp-backend/database"
+	"personal-erp-backend/internal/profile"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -42,7 +43,7 @@ func RequireAuth(c *gin.Context) {
 		if float64(time.Now().Unix()) > claims["exp"].(float64) {
 			c.JSON(401, gin.H{"message": "Token expired"})
 		}
-		var user User
+		var user profile.User
 		if result := database.DB.First(&user, claims["sub"]); result.Error != nil {
 			c.AbortWithStatusJSON(401, gin.H{"error": "User no"})
 			return

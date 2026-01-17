@@ -11,7 +11,14 @@ export const useLogin = () => {
         setError(null);
 
         const formData = new FormData(e.currentTarget);
-        const data = Object.fromEntries(formData);
+        const rawData = Object.fromEntries(formData);
+
+        // Backend expects username OR email. We send the same value for both
+        // so the backend query (username = ? || email = ?) works for either.
+        const data = {
+            ...rawData,
+            email: rawData.username // Duplicate username to email
+        };
 
         try {
             const response = await authService.login(data);

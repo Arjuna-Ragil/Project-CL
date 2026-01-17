@@ -41,8 +41,22 @@ services:
     networks:
       - erp_network_prod
 
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    container_name: cl_bucket_prod
+    restart: always
+    ports:
+      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:8888:8888"
+    command: "server -s3 -filer -s3.port=8333 -filer.port=8888 -master.volumeSizeLimitMB=1024 volume.max=100"
+    volumes:
+      - seaweed_data_prod:/data
+    networks:
+      - erp_network_prod
+
 volumes:
   pg_data_prod:
+  seaweed_data_prod:
 
 networks:
   erp_network_prod:

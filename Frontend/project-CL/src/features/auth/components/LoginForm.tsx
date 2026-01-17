@@ -13,7 +13,7 @@ export function LoginForm({ onRegisterClick }: LoginFormProps) {
     return (
         <form onSubmit={handleLogin} className="space-y-4">
             <Input
-                label="Username"
+                label="Username or Email"
                 type="text"
                 name="username"
                 placeholder="Enter your username"
