@@ -9,6 +9,10 @@
                 }
             ],
             "actions": [ "Read", "Write", "List", "Tagging", "Admin"]
+        },
+        {
+            "name": "anonymous",
+            "actions": [ "Read"]
         }
     ]
 }
