@@ -46,7 +46,7 @@ services:
     restart: always
     ports:
       - "8334:8333"
-      - "8889:8888"
+      - "127.0.0.1:8889:8888"
     command: "server -s3 -filer -s3.port=8333 -filer.port=8888 -master.volumeSizeLimitMB=1024 -volume.max=100 -s3.config=/etc/seaweedfs/s3_config.json"
     volumes:
       - seaweed_data_dev:/data
