@@ -48,9 +48,10 @@ services:
     ports:
       - "127.0.0.1:8333:8333"
       - "127.0.0.1:8888:8888"
-    command: "server -s3 -filer -s3.port=8333 -filer.port=8888 -master.volumeSizeLimitMB=1024 volume.max=100"
+    command: "server -s3 -filer -s3.port=8333 -filer.port=8888 -master.volumeSizeLimitMB=1024 -volume.max=100 -s3.config=/etc/seaweedfs/s3_config.json"
     volumes:
       - seaweed_data_prod:/data
+      - ./seaweedfs_config/s3_config.json:/etc/seaweedfs/s3_config.json
     networks:
       - erp_network_prod
 
