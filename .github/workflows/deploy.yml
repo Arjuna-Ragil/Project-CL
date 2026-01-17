@@ -72,6 +72,18 @@ jobs:
           echo "${{ secrets.VITE_ENV_FILE }}" > .env.production
           cat .env.production
 
+      - name: Create seaweedfs config
+        env:
+          BUCKET_ACCESS_KEY: ${{ secrets.BUCKET_ACCESS_KEY }}
+          BUCKET_SECRET_KEY: ${{ secrets.BUCKET_SECRET_KEY }}
+        run: |
+          echo "Generating seaweedfs config"
+          ls -R
+          mkdir -p seaweedfs_config
+          envsubst < seaweedfs_config/s3_config.template.json > seaweedfs_config/s3_config.json
+          echo "Seaweedfs config generated"
+          cat seaweedfs_config/s3_config.json
+
       - name: Restart docker
         run: |
           echo "Restarting docker"
